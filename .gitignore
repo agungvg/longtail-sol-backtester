@@ -5,3 +5,4 @@ preview-*.png
 narration.mp3
 data/checkpoint.json
 collect.log
+vercel-deploy.log
