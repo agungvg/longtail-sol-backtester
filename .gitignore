@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.mp4
+preview-*.png
+narration.mp3
+data/checkpoint.json
+collect.log

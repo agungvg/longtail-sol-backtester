@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongTail Backtester — Would Your Rule Have Survived the Memecoin Graveyard?</title>
+<meta name="description" content="Test a trading rule on real Solana pool history — dead pools included. A read-only backtester on CoinGecko hourly OHLCV. No trading, no wallet.">
+<style>
+  :root {
+    --bg: #07090c; --bg-soft: #0b0f13; --panel: #0e1319; --panel-2: #111820;
+    --line: #1d2833; --line-soft: #16202a;
+    --text: #e8f0ea; --muted: #8a9aa5; --faint: #5c6b77;
+    --lime: #8dc63f; --lime-bright: #a8e04f; --lime-dim: rgba(141,198,63,.14);
+    --purple: #9945ff; --purple-dim: rgba(153,69,255,.16);
+    --amber: #f0a832; --amber-dim: rgba(240,168,50,.13);
+    --red: #ff5c7a; --red-dim: rgba(255,92,122,.12);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(153,69,255,.13), transparent 60%),
+      radial-gradient(800px 420px at 8% 0%, rgba(141,198,63,.10), transparent 55%), var(--bg);
+    color: var(--text); line-height: 1.55; min-height: 100vh;
+  }
+  a { color: var(--lime-bright); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+  .topbar { position: sticky; top: 0; z-index: 20; background: rgba(7,9,12,.86);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-soft); }
+  .top-in { display: flex; align-items: center; gap: 16px; min-height: 58px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
+  .brand:hover { text-decoration: none; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center;
+    justify-content: center; font-weight: 800; font-size: 1.05rem; color: #0b0f13;
+    background: linear-gradient(135deg, var(--lime), var(--lime-bright) 55%, var(--purple)); }
+  .brand b { display: block; font-size: .98rem; letter-spacing: .14em; line-height: 1.1; }
+  .brand i { display: block; font-style: normal; font-size: .66rem; letter-spacing: .28em; color: var(--muted); }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; font-size: .72rem; font-weight: 700;
+    letter-spacing: .18em; color: var(--lime-bright); border: 1px solid rgba(141,198,63,.4);
+    background: var(--lime-dim); padding: 5px 11px; border-radius: 999px; }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime);
+    animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(141,198,63,.55);} 55% { box-shadow: 0 0 0 6px rgba(141,198,63,0);} }
+  .top-link { font-size: .85rem; font-weight: 600; color: var(--muted); border: 1px solid var(--line);
+    background: transparent; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+  .top-link:hover { color: var(--text); border-color: var(--lime); text-decoration: none; }
+
+  .hero { padding: 44px 0 6px; }
+  .badge { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .16em;
+    color: var(--lime-bright); border: 1px solid rgba(141,198,63,.4); background: var(--lime-dim);
+    border-radius: 999px; padding: 5px 12px; margin-bottom: 14px; }
+  h1 { font-size: 2.5rem; line-height: 1.12; margin: 0 0 12px; letter-spacing: -.02em; max-width: 22ch; }
+  h1 .accent { color: var(--lime-bright); } h1 .accent2 { color: #c9a2ff; }
+  .sub { color: var(--muted); margin: 0 0 8px; font-size: 1.05rem; max-width: 64ch; }
+  .takeaway { margin: 18px 0 22px; max-width: 70ch; font-size: 1.12rem; line-height: 1.5;
+    border-left: 3px solid var(--lime); padding: 2px 0 2px 14px; }
+  .takeaway b { color: var(--lime-bright); } .takeaway .warn { color: var(--amber); }
+  .takeaway .bad { color: var(--red); }
+  .meta { color: var(--faint); font-size: .86rem; margin: 0 0 4px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+  .stat { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px 16px 12px; position: relative; overflow: hidden; }
+  .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--lime), var(--purple)); }
+  .stat b { display: block; font-size: 1.7rem; line-height: 1.1; letter-spacing: -.02em; }
+  .stat span { color: var(--muted); font-size: .82rem; }
+  .stat em { display: block; font-style: normal; color: var(--faint); font-size: .74rem; margin-top: 2px; }
+  .stat.good b { color: var(--lime-bright); } .stat.bad b { color: var(--red); }
+
+  main { padding: 26px 0 8px; }
+  section { margin-bottom: 30px; }
+  .section-head { display: flex; align-items: baseline; gap: 12px; margin: 18px 0 14px; flex-wrap: wrap; }
+  .section-head h2 { font-size: 1.25rem; margin: 0; letter-spacing: .02em; }
+  .section-head p { margin: 0; color: var(--muted); font-size: .9rem; }
+  .panel { background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+
+  /* lab */
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .preset { font: inherit; font-size: .85rem; font-weight: 700; color: var(--text);
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 14px; cursor: pointer; }
+  .preset:hover { border-color: var(--lime); }
+  .preset.active { background: var(--lime-dim); border-color: var(--lime); color: var(--lime-bright); }
+  .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 20px; }
+  .ctl label { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+  .ctl label b { color: var(--text); font-weight: 700; }
+  .ctl input[type=range] { width: 100%; accent-color: var(--lime); }
+  .ctl input[type=number], .ctl select { width: 100%; font: inherit; color: var(--text);
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  .ctl .hint { font-size: .74rem; color: var(--faint); margin-top: 4px; }
+  .toggle-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px;
+    border: 1px dashed rgba(240,168,50,.5); background: var(--amber-dim);
+    border-radius: 12px; padding: 12px 14px; }
+  .toggle-row input { width: 20px; height: 20px; accent-color: var(--amber); cursor: pointer; }
+  .toggle-row b { color: var(--amber); }
+  .toggle-row span { font-size: .88rem; color: var(--muted); }
+
+  /* chart */
+  .chart-box { width: 100%; }
+  .chart-box svg { width: 100%; height: auto; display: block; }
+  .chart-note { color: var(--faint); font-size: .8rem; margin-top: 8px; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { text-align: left; color: var(--faint); font-size: .74rem; letter-spacing: .12em;
+    text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--lime-bright); font-weight: 700; }
+  .neg { color: var(--red); font-weight: 700; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .08em;
+    padding: 2px 8px; border-radius: 999px; }
+  .tag.tp { background: var(--lime-dim); color: var(--lime-bright); }
+  .tag.sl { background: var(--red-dim); color: var(--red); }
+  .tag.hold { background: var(--purple-dim); color: #c9a2ff; }
+  .tag.out { background: var(--amber-dim); color: var(--amber); }
+  .tag.dead { background: var(--red-dim); color: var(--red); }
+  .tag.alive { background: var(--lime-dim); color: var(--lime-bright); }
+  .tag.weak { background: var(--amber-dim); color: var(--amber); }
+  .table-wrap { overflow-x: auto; }
+
+  /* bias panel */
+  .bias { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .bias-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px;
+    background: var(--panel); }
+  .bias-card h3 { margin: 0 0 4px; font-size: 1rem; }
+  .bias-card p { margin: 0 0 10px; color: var(--muted); font-size: .85rem; }
+  .bias-card .big { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; }
+  .bias-card .big small { font-size: 1rem; color: var(--muted); font-weight: 600; }
+  .bias-card.flattered { border-color: rgba(240,168,50,.55); }
+  .bias-card.flattered .big { color: var(--amber); }
+  .bias-card.honest .big { color: var(--lime-bright); }
+  .bias-rows { font-size: .86rem; color: var(--muted); }
+  .bias-rows div { display: flex; justify-content: space-between; padding: 3px 0;
+    border-bottom: 1px dashed var(--line-soft); }
+  .bias-rows div:last-child { border-bottom: 0; }
+  .bias-rows b { color: var(--text); }
+
+  .exits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .exit { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--panel); }
+  .exit b { display: block; font-size: 1.35rem; }
+  .exit span { color: var(--muted); font-size: .8rem; }
+  .exit .bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 8px; overflow: hidden; }
+  .exit .bar i { display: block; height: 100%; }
+
+  .caveats { border: 1px solid rgba(240,168,50,.5); background: var(--amber-dim);
+    border-radius: var(--radius); padding: 18px 20px; }
+  .caveats h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--amber); }
+  .caveats ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: .92rem; }
+  .caveats li { margin-bottom: 7px; }
+  .caveats li b { color: var(--text); }
+  .method h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .method ol, .method ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: .92rem; }
+  .method li { margin-bottom: 7px; }
+  .method li b, .method code { color: var(--text); }
+  .method code { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 5px;
+    padding: 1px 6px; font-size: .85em; }
+
+  footer { border-top: 1px solid var(--line-soft); padding: 22px 0 34px; color: var(--faint);
+    font-size: .84rem; }
+  footer p { margin: 4px 0; }
+
+  @media (max-width: 760px) {
+    h1 { font-size: 1.9rem; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .controls { grid-template-columns: 1fr; }
+    .bias { grid-template-columns: 1fr; }
+    .exits { grid-template-columns: repeat(2, 1fr); }
+    .top-link span.hide-m { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap top-in">
+    <a class="brand" href="./">
+      <span class="brand-mark">⌁</span>
+      <span><b>LONGTAIL</b><i>BACKTESTER</i></span>
+    </a>
+    <div class="top-right">
+      <span class="pill"><span class="dot"></span>READ-ONLY · NO TRADING</span>
+      <a class="top-link" href="https://github.com/agungvg/longtail-sol-backtester" target="_blank" rel="noopener"><span class="hide-m">GitHub ↗</span><span>↗</span></a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <span class="badge">TRADING &amp; FINANCIAL MARKETS · LONG TAIL HACKATHON</span>
+  <h1>Would your rule have survived the <span class="accent">memecoin graveyard</span>?</h1>
+  <p class="sub">A backtester for new Solana pools that refuses to lie to you. It replays your rule on
+    real hourly price history — <b style="color:var(--text)">including the pools that died</b> — so the
+    win rate you see is the win rate you would actually have lived through.</p>
+  <p class="takeaway" id="takeaway">Loading real data…</p>
+  <p class="meta" id="meta">Cohort: pools created 2026-11-03 · Snapshot loading…</p>
+</div>
+
+<div class="wrap">
+  <div class="stats" id="stats"></div>
+</div>
+
+<main class="wrap">
+  <section>
+    <div class="section-head"><h2>Strategy Lab</h2><p>Change a rule — every number below recomputes instantly from real candles.</p></div>
+    <div class="panel">
+      <div class="presets" id="presets"></div>
+      <div class="controls">
+        <div class="ctl"><label>Entry delay after pool creation <b id="v-delay">1h</b></label>
+          <input type="range" id="in-delay" min="0" max="48" step="1" value="1">
+          <div class="hint">Wait this long after a pool is born before buying.</div></div>
+        <div class="ctl"><label>Min volume in entry hour <b id="v-minvol">$100</b></label>
+          <input type="range" id="in-minvol" min="0" max="5000" step="50" value="100">
+          <div class="hint">Skip pools whose entry-hour volume is below this (USD).</div></div>
+        <div class="ctl"><label>Take profit <b id="v-tp">+100%</b></label>
+          <input type="range" id="in-tp" min="10" max="1000" step="10" value="100">
+          <div class="hint">Sell when the price rises this far above entry.</div></div>
+        <div class="ctl"><label>Stop loss <b id="v-sl">−50%</b></label>
+          <input type="range" id="in-sl" min="5" max="90" step="5" value="50">
+          <div class="hint">Sell when the price falls this far below entry.</div></div>
+        <div class="ctl"><label>Max hold <b id="v-hold">7 days</b></label>
+          <select id="in-hold">
+            <option value="24">24 hours</option><option value="48">48 hours</option>
+            <option value="168" selected>7 days</option><option value="336">14 days</option>
+            <option value="720">30 days</option>
+          </select>
+          <div class="hint">Forced exit at this age if neither TP nor SL hit.</div></div>
+        <div class="ctl"><label>Position size <b id="v-size">$100</b></label>
+          <input type="range" id="in-size" min="10" max="1000" step="10" value="100">
+          <div class="hint">Same dollars into every trade. Equal-weighted.</div></div>
+        <div class="ctl"><label>Swap fee (each way) <b id="v-fee">0.25%</b></label>
+          <input type="range" id="in-fee" min="0" max="2" step="0.05" value="0.25">
+          <div class="hint">DEX fee charged on entry and on exit.</div></div>
+        <div class="ctl"><label>Slippage (each way) <b id="v-slip">1%</b></label>
+          <input type="range" id="in-slip" min="0" max="10" step="0.5" value="1">
+          <div class="hint">Assumed worse fill on entry and on exit.</div></div>
+        <div class="ctl"><label>Costs shown on every result</label>
+          <div class="hint" style="font-size:.85rem;color:var(--muted)">Fee + slippage are applied to
+            every trade above. No gas, no MEV, no failed transactions are modelled — see limits below.</div></div>
+        <label class="toggle-row">
+          <input type="checkbox" id="in-exdead">
+          <span><b>Exclude pools that are dead today</b> — the classic survivorship-bias switch.
+            Turn it on and see how much the answer moves when the dead are dropped. On this cohort the
+            gap is small — and it cuts the other way (see below).</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Equity curve</h2><p id="eq-note">Cumulative P&amp;L, $100 per trade, trades in entry order.</p></div>
+    <div class="panel"><div class="chart-box" id="chart"></div>
+      <p class="chart-note">Each step is one closed trade. Flat stretches are pools that never traded after entry — they exit at their last traded price.</p></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>How trades ended</h2></div>
+    <div class="exits" id="exits"></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>The survivorship-bias gap</h2><p>Same strategy, same costs — the only difference is whether dead pools count.</p></div>
+    <div class="bias">
+      <div class="bias-card honest">
+        <h3>All pools — the honest number</h3>
+        <p>Every pool in the window, dead or alive. This is what the strategy really did.</p>
+        <div class="big" id="bias-honest">—</div>
+        <div class="bias-rows" id="bias-honest-rows"></div>
+      </div>
+      <div class="bias-card flattered">
+        <h3>Dead pools excluded — the usual backtest</h3>
+        <p>Drop the losers after the fact and see what happens. On this cohort the gap is small —
+          and it cuts the other way: the biggest winners were pools that pumped, then died. The
+          trade had already exited at take-profit before the pool died, so dropping the dead
+          removes winners too.</p>
+        <div class="big" id="bias-flattered">—</div>
+        <div class="bias-rows" id="bias-flattered-rows"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Canonical strategies</h2><p>Four rules, same cohort, same costs — precomputed, reproducible with <code>python3 backtest.py</code>.</p></div>
+    <div class="panel table-wrap"><table id="canon-table">
+      <thead><tr><th>Strategy</th><th class="num">Trades</th><th class="num">Win rate</th>
+        <th class="num">Median</th><th class="num">Mean</th><th class="num">Total P&amp;L</th><th class="num">Max drawdown</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Best &amp; worst trades</h2><p>Current strategy, after costs.</p></div>
+    <div class="panel table-wrap"><table id="trades-table">
+      <thead><tr><th>Pool</th><th>DEX</th><th>Status today</th><th>Exit</th><th class="num">Return</th><th class="num">P&amp;L</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section class="method panel">
+    <h2>Method — so a judge can reproduce it</h2>
+    <ol>
+      <li><b>Cohort:</b> every Solana pool created in one 24h window, 2026-11-03 (720–744h before the
+        2026-12-03 snapshot), found with CoinGecko <code>GET /onchain/pools/megafilter</code>. No
+        cherry-picking; pools enter the sample whether they lived or died.</li>
+      <li><b>Candles:</b> hourly OHLCV in USD per pool,
+        <code>GET /onchain/networks/solana/pools/{pool}/ohlcv/hour</code> (aggregate=1, limit=1000).
+        Candles exist only for hours with trades — a gap means nobody traded.</li>
+      <li><b>Entry:</b> buy at the open of the first hourly candle at or after
+        <code>created_at + entry delay</code>. Skipped if no candle appears within 24h after
+        the entry target, or the entry hour's volume is below the minimum.</li>
+      <li><b>Exit:</b> first later candle whose high reaches entry × (1 + TP) exits at TP; whose low
+        reaches entry × (1 − SL) exits at SL; otherwise exit at the close of the first candle at or
+        after max hold; if candles run out first, exit at the last traded close.</li>
+      <li><b>Costs:</b> swap fee + slippage on entry and on exit. Position: fixed dollars per trade,
+        equal-weighted. Full engine in <code>backtest.py</code> — same logic as this page.</li>
+    </ol>
+  </section>
+
+  <section class="caveats">
+    <h2>Limits — read before trusting any number here</h2>
+    <ul>
+      <li><b>Not live trading, not a signal service.</b> No wallet, no execution, no auto-buy. This replays history; it does not predict.</li>
+      <li><b>Exit at last traded close assumes a buyer exists.</b> A pool with no trades for days may not actually be sellable at that price — realised returns for dead pools are an upper bound.</li>
+      <li><b>Hourly candles only.</b> Moves inside one hour are invisible; a TP touched and reversed within one hour still counts as a fill (optimistic).</li>
+      <li><b>One 24h launch window, one market regime.</b> Results describe Nov 3 launches, not "Solana memecoins in general".</li>
+      <li><b>No gas, no MEV, no failed transactions.</b> Only swap fee + slippage are modelled.</li>
+      <li><b>Pools that vanished from the index entirely</b> before the snapshot never enter the sample — the same upward bias our Survival Study disclosed. The dead-pool toggle shows part of it, not all of it.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> Onchain API
+    (megafilter + pool OHLCV). Pool links go to
+    <a href="https://www.geckoterminal.com/solana" target="_blank" rel="noopener">GeckoTerminal</a>.</p>
+  <p>LongTail Backtester — built for the Long Tail hackathon (CoinGecko API × Superteam), Trading &amp; Financial Markets track.
+    Read-only research. Not financial advice. No trading, no wallet, no auto-buy.</p>
+  <p id="foot-meta"></p>
+</footer>
+
+<script>
+"use strict";
+/* Engine mirrors backtest.py exactly (hour offsets from pool creation). */
+const PRESETS = {
+  "A — Ape at birth":   { delay: 1,  minVol: 100, tp: 100, sl: 50, hold: 168 },
+  "B — Patient dip":    { delay: 24, minVol: 100, tp: 100, sl: 30, hold: 168 },
+  "C — Quick flip":     { delay: 1,  minVol: 100, tp: 50,  sl: 25, hold: 48 },
+  "D — Diamond hands":  { delay: 1,  minVol: 100, tp: 500, sl: 80, hold: 720 },
+};
+const DEFAULTS = { fee: 0.25, slip: 1, size: 100 };
+let DATA = null, RESULTS = null;
+let state = { delay: 1, minVol: 100, tp: 100, sl: 50, hold: 168, fee: 0.25, slip: 1, size: 100, exDead: false, preset: "A — Ape at birth" };
+
+const $ = id => document.getElementById(id);
+const pct = (x, d=1) => (x*100).toFixed(d) + "%";
+const sgn = (x, d=1) => (x>=0?"+":"") + (x*100).toFixed(d) + "%";
+const money = x => (x>=0?"+$":"−$") + Math.abs(x).toLocaleString("en-US", {maximumFractionDigits: 0});
+const fmtUSD = x => "$" + x.toLocaleString("en-US", {maximumFractionDigits: 0});
+
+function runTrade(p, st) {
+  const k = p.k; // [ts, o, h, l, c, v] — absolute unix seconds, 6-sig-fig prices
+  const created = p.c;
+  const delaySec = st.delay * 3600, holdSec = st.hold * 3600;
+  let entry = null;
+  for (const c of k) {
+    if (c[0] < created + delaySec) continue;
+    if (c[0] > created + delaySec + 24 * 3600) return null;
+    entry = c; break;
+  }
+  if (!entry) return null;
+  if (entry[5] < st.minVol) return null;
+  const fee = st.fee/100, slip = st.slip/100;
+  const entryPx = entry[1] * (1 + fee + slip);
+  const tpPx = entry[1] * (1 + st.tp/100), slPx = entry[1] * (1 - st.sl/100);
+  let exitPx = null, how = null, exitTs = null;
+  for (const c of k) {
+    if (c[0] <= entry[0]) continue;
+    if (c[2] >= tpPx) { exitPx = tpPx; how = "TP"; }
+    else if (c[3] <= slPx) { exitPx = slPx; how = "SL"; }
+    else if (c[0] >= entry[0] + holdSec) { exitPx = c[4]; how = "max-hold"; }
+    if (exitPx !== null) { exitTs = c[0]; break; }
+  }
+  if (exitPx === null) {
+    const last = k[k.length-1];
+    exitPx = last[4]; exitTs = last[0]; how = "ran out";
+  }
+  exitPx = exitPx * (1 - fee - slip);
+  return { pool: p.a, name: p.n, dex: p.d, status: p.s, entryTs: entry[0],
+           exitTs, how, ret: exitPx/entryPx - 1 };
+}
+
+function runAll(pools, st) {
+  const use = st.exDead ? pools.filter(p => p.s !== "dead") : pools;
+  const trades = [];
+  for (const p of use) { const t = runTrade(p, st); if (t) trades.push(t); }
+  return { trades, m: metrics(trades, st.size) };
+}
+
+function metrics(trades, size) {
+  if (!trades.length) return { n: 0 };
+  const rets = trades.map(t => t.ret).sort((a,b) => a-b);
+  const n = rets.length;
+  const wins = rets.filter(r => r > 0).length;
+  const median = n % 2 ? rets[(n-1)/2] : (rets[n/2-1] + rets[n/2]) / 2;
+  const eq = [0];
+  [...trades].sort((a,b) => a.entryTs - b.entryTs).forEach(t => eq.push(eq[eq.length-1] + t.ret*size));
+  let peak = 0, mdd = 0;
+  for (const v of eq) { peak = Math.max(peak, v); mdd = Math.min(mdd, v - peak); }
+  const exits = { TP: 0, SL: 0, "max-hold": 0, "ran out": 0 };
+  trades.forEach(t => exits[t.how]++);
+  return { n, win: wins/n, median, mean: rets.reduce((a,b)=>a+b,0)/n,
+           total: rets.reduce((a,b)=>a+b,0), pnl: rets.reduce((a,b)=>a+b,0)*size,
+           mdd, best: rets[n-1], worst: rets[0], exits, eq };
+}
+
+function renderStats(m) {
+  const el = $("stats");
+  if (!m.n) { el.innerHTML = "<div class='stat'><b>—</b><span>No trades</span><em>Loosen the filters</em></div>"; return; }
+  const cls = v => v >= 0 ? "good" : "bad";
+  el.innerHTML =
+    `<div class="stat ${cls(m.pnl)}"><b>${money(m.pnl)}</b><span>Total P&amp;L · ${m.n} trades</span><em>$${state.size} per trade, after costs</em></div>` +
+    `<div class="stat"><b>${pct(m.win)}</b><span>Win rate</span><em>median trade ${sgn(m.median)}</em></div>` +
+    `<div class="stat ${cls(m.mean)}"><b>${sgn(m.mean)}</b><span>Mean return / trade</span><em>best ${sgn(m.best,0)} · worst ${sgn(m.worst,0)}</em></div>` +
+    `<div class="stat bad"><b>−$${Math.abs(m.mdd).toLocaleString("en-US",{maximumFractionDigits:0})}</b><span>Max drawdown</span><em>peak-to-trough on the equity curve</em></div>`;
+}
+
+function renderChart(eq) {
+  const W = 1060, H = 260, P = 34;
+  if (!eq || eq.length < 2) { $("chart").innerHTML = "<p style='color:var(--muted)'>No trades to chart.</p>"; return; }
+  const min = Math.min(0, ...eq), max = Math.max(0, ...eq);
+  const span = (max - min) || 1;
+  const x = i => P + (W - 2*P) * i / (eq.length - 1);
+  const y = v => P + (H - 2*P) * (1 - (v - min) / span);
+  const pts = eq.map((v,i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const zeroY = y(0);
+  const end = eq[eq.length-1];
+  const col = end >= 0 ? "var(--lime)" : "var(--red)";
+  $("chart").innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Equity curve">
+      <line x1="${P}" y1="${zeroY}" x2="${W-P}" y2="${zeroY}" stroke="#1d2833" stroke-width="1"/>
+      <line x1="${P}" y1="${P}" x2="${P}" y2="${H-P}" stroke="#16202a" stroke-width="1"/>
+      <text x="${P+4}" y="${P-6}" fill="#5c6b77" font-size="11">${fmtUSD(max)}</text>
+      <text x="${P+4}" y="${H-P+14}" fill="#5c6b77" font-size="11">${fmtUSD(min)}</text>
+      <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="${x(eq.length-1)}" cy="${y(end)}" r="4.5" fill="${col}"/>
+      <text x="${x(eq.length-1)-8}" y="${y(end)-10}" fill="${col}" font-size="13" font-weight="700" text-anchor="end">${money(end)}</text>
+    </svg>`;
+}
+
+function renderExits(m) {
+  const colors = { TP: "var(--lime)", SL: "var(--red)", "max-hold": "var(--purple)", "ran out": "var(--amber)" };
+  const labels = { TP: "Took profit", SL: "Stopped out", "max-hold": "Max hold reached", "ran out": "Ran out of candles" };
+  $("exits").innerHTML = Object.keys(labels).map(k => {
+    const c = m.exits[k], share = m.n ? c/m.n*100 : 0;
+    return `<div class="exit"><b class="mono">${c}</b><span>${labels[k]} · ${share.toFixed(0)}%</span>
+      <div class="bar"><i style="width:${share}%;background:${colors[k]}"></i></div></div>`;
+  }).join("");
+}
+
+function renderBias() {
+  const a = runAll(DATA.pools, { ...state, exDead: false });
+  const b = runAll(DATA.pools, { ...state, exDead: true });
+  const rows = m => m.n
+    ? `<div><span>Trades</span><b>${m.n}</b></div><div><span>Win rate</span><b>${pct(m.win)}</b></div>
+       <div><span>Median return</span><b>${sgn(m.median)}</b></div><div><span>Mean return</span><b>${sgn(m.mean)}</b></div>
+       <div><span>Max drawdown</span><b>−$${Math.abs(m.mdd).toLocaleString("en-US",{maximumFractionDigits:0})}</b></div>`
+    : `<div><span>Trades</span><b>0</b></div>`;
+  $("bias-honest").innerHTML = a.m.n ? `${money(a.m.pnl)} <small>total P&amp;L</small>` : "—";
+  $("bias-honest-rows").innerHTML = rows(a.m);
+  $("bias-flattered").innerHTML = b.m.n ? `${money(b.m.pnl)} <small>total P&amp;L</small>` : "—";
+  $("bias-flattered-rows").innerHTML = rows(b.m);
+  return a;
+}
+
+function renderCanon() {
+  const tb = document.querySelector("#canon-table tbody");
+  if (RESULTS) {
+    tb.innerHTML = RESULTS.canonical.map(c => {
+      const m = c.metrics;
+      return `<tr><td><b>${c.name}</b><br><span style="color:var(--faint);font-size:.8rem">${c.rule}</span></td>
+        <td class="num">${m.n}</td><td class="num">${pct(m.win_rate)}</td>
+        <td class="num ${m.median_ret>=0?"pos":"neg"}">${sgn(m.median_ret)}</td>
+        <td class="num ${m.mean_ret>=0?"pos":"neg"}">${sgn(m.mean_ret)}</td>
+        <td class="num ${m.pnl_usd>=0?"pos":"neg"}">${money(m.pnl_usd)}</td>
+        <td class="num">−$${Math.abs(m.max_dd_usd).toLocaleString("en-US",{maximumFractionDigits:0})}</td></tr>`;
+    }).join("");
+    return;
+  }
+  tb.innerHTML = Object.entries(PRESETS).map(([name, p]) => {
+    const { m } = runAll(DATA.pools, { ...state, ...p, fee: DEFAULTS.fee, slip: DEFAULTS.slip, size: DEFAULTS.size, exDead: false });
+    if (!m.n) return `<tr><td><b>${name}</b></td><td colspan="6">No trades</td></tr>`;
+    return `<tr><td><b>${name}</b></td><td class="num">${m.n}</td><td class="num">${pct(m.win)}</td>
+      <td class="num ${m.median>=0?"pos":"neg"}">${sgn(m.median)}</td>
+      <td class="num ${m.mean>=0?"pos":"neg"}">${sgn(m.mean)}</td>
+      <td class="num ${m.pnl>=0?"pos":"neg"}">${money(m.pnl)}</td>
+      <td class="num">−$${Math.abs(m.mdd).toLocaleString("en-US",{maximumFractionDigits:0})}</td></tr>`;
+  }).join("");
+}
+
+function renderTrades(trades) {
+  const tb = document.querySelector("#trades-table tbody");
+  const best = [...trades].sort((a,b) => b.ret - a.ret).slice(0, 5);
+  const worst = [...trades].sort((a,b) => a.ret - b.ret).slice(0, 5);
+  const tag = h => ({ TP: "tp", SL: "sl", "max-hold": "hold", "ran out": "out" })[h];
+  const row = t => `<tr><td><a href="https://www.geckoterminal.com/solana/pools/${t.pool}" target="_blank" rel="noopener">${t.name}</a></td>
+    <td>${t.dex}</td><td><span class="tag ${t.status}">${t.status}</span></td>
+    <td><span class="tag ${tag(t.how)}">${t.how}</span></td>
+    <td class="num ${t.ret>=0?"pos":"neg"}">${sgn(t.ret)}</td>
+    <td class="num ${t.ret>=0?"pos":"neg"}">${money(t.ret*state.size)}</td></tr>`;
+  tb.innerHTML = [...best.map(row), ...worst.map(row)].join("") ||
+    `<tr><td colspan="6" style="color:var(--muted)">No trades for this rule.</td></tr>`;
+}
+
+function renderAll() {
+  const { trades, m } = runAll(DATA.pools, state);
+  renderStats(m); renderChart(m.eq); renderExits(m); renderTrades(trades);
+  const honest = renderBias();
+  const d = honest.m.n ? honest.m : null;
+  const biasNote = state.exDead
+    ? `<span class="warn">You are looking at the version with dead pools excluded.</span>`
+    : `And that <span class="warn">includes the dead ones</span>. Flip the toggle to see how much
+       the answer moves when the dead are dropped — on this cohort, barely at all, and not in the
+       direction you'd expect.`;
+  $("takeaway").innerHTML = d
+    ? `With the current rule (<b>${state.preset || "custom"}</b>), ${d.n} pools were tradable and
+       <b>${pct(d.win)} won</b> — median trade <b>${sgn(d.median)}</b>, total P&amp;L
+       <b class="${d.pnl>=0?"":"bad"}">${money(d.pnl)}</b> on $${state.size} per trade.
+       ${biasNote}`
+    : `No pools were tradable under this rule — loosen the filters.`;
+}
+
+function bindControls() {
+  const sync = () => {
+    $("v-delay").textContent = state.delay + "h";
+    $("v-minvol").textContent = "$" + state.minVol.toLocaleString();
+    $("v-tp").textContent = "+" + state.tp + "%";
+    $("v-sl").textContent = "−" + state.sl + "%";
+    $("v-hold").textContent = { 24: "24 hours", 48: "48 hours", 168: "7 days", 336: "14 days", 720: "30 days" }[state.hold];
+    $("v-size").textContent = "$" + state.size;
+    $("v-fee").textContent = state.fee + "%";
+    $("v-slip").textContent = state.slip + "%";
+    document.querySelectorAll(".preset").forEach(b =>
+      b.classList.toggle("active", b.dataset.name === state.preset));
+  };
+  const upd = () => { state.preset = null; sync(); renderAll(); };
+  $("in-delay").addEventListener("input", e => { state.delay = +e.target.value; upd(); });
+  $("in-minvol").addEventListener("input", e => { state.minVol = +e.target.value; upd(); });
+  $("in-tp").addEventListener("input", e => { state.tp = +e.target.value; upd(); });
+  $("in-sl").addEventListener("input", e => { state.sl = +e.target.value; upd(); });
+  $("in-hold").addEventListener("change", e => { state.hold = +e.target.value; upd(); });
+  $("in-size").addEventListener("input", e => { state.size = +e.target.value; upd(); });
+  $("in-fee").addEventListener("input", e => { state.fee = +e.target.value; upd(); });
+  $("in-slip").addEventListener("input", e => { state.slip = +e.target.value; upd(); });
+  $("in-exdead").addEventListener("change", e => { state.exDead = e.target.checked; renderAll(); });
+  $("presets").innerHTML = Object.keys(PRESETS).map(n =>
+    `<button class="preset" data-name="${n}">${n}</button>`).join("");
+  document.querySelectorAll(".preset").forEach(b => b.addEventListener("click", () => {
+    Object.assign(state, PRESETS[b.dataset.name], { fee: DEFAULTS.fee, slip: DEFAULTS.slip, size: DEFAULTS.size });
+    state.preset = b.dataset.name;
+    $("in-delay").value = state.delay; $("in-minvol").value = state.minVol;
+    $("in-tp").value = state.tp; $("in-sl").value = state.sl; $("in-hold").value = state.hold;
+    $("in-size").value = state.size; $("in-fee").value = state.fee; $("in-slip").value = state.slip;
+    sync(); renderAll();
+  }));
+  sync();
+}
+
+async function init() {
+  const [bt, res] = await Promise.all([
+    fetch("backtest.json").then(r => r.json()),
+    fetch("results.json").then(r => r.json()).catch(() => null),
+  ]);
+  DATA = bt; RESULTS = res;
+  const meta = DATA.meta;
+  const totalCandles = meta.candles_total ?? DATA.pools.reduce((a,p) => a + p.k.length, 0);
+  $("meta").textContent = `Cohort: ${meta.collected_n} pools created 2026-11-03 · ` +
+    `${totalCandles.toLocaleString()} hourly candles · Snapshot ${meta.generated_at_utc} · ` +
+    `Costs: 0.25% fee + 1% slippage each way unless changed below.`;
+  $("foot-meta").textContent = `Snapshot ${meta.generated_at_utc} · ${meta.collected_n} pools, ` +
+    `${totalCandles.toLocaleString()} hourly candles · Intake: CoinGecko megafilter, 720–744h window.`;
+  bindControls(); renderAll(); renderCanon();
+}
+init();
+</script>
+</body>
+</html>
