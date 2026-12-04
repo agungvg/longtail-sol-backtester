@@ -1,19 +1,19 @@
-Most backtests of buying new memecoins lie to you. They quietly drop the dead tokens — the ones that rugged, faded to zero, or vanished from the index. Drop the losers after the fact, and any rule looks good.
+Most backtests of buying new memecoins lie to you. They quietly drop the dead tokens — the ones that rugged, faded to zero, or vanished from the index. Drop the losers after the fact, and any rule looks good. This is the LongTail Backtester — the graveyard terminal, under a pixel gecko, after CoinGecko.
 
-This is the LongTail Backtester — a trading terminal for the memecoin graveyard. A ticker tape across the top scrolls the four rules and their results. It replays your rule on every Solana pool created on one day — November the 3rd — dead or alive. Four hundred ninety-nine pools, forty-two thousand nine hundred twenty-eight hourly price candles, all from CoinGecko.
+A ticker tape across the top scrolls the four rules and their results. Read top to bottom: the verdict, how to read it, then the Strategy Lab, where you set the rule.
 
-You set the rule in the Strategy Lab. Pick a preset card, or move the sliders — how long after launch to buy, take-profit, stop-loss, how long to hold, fees and slippage. The lab replays every pool instantly, in your browser, and the equity curve redraws itself.
+Pick a preset card, or move the sliders. The lab replays every pool instantly, in your browser, and the equity curve redraws itself. Here is the Quick Flip: take profit at fifty percent, stop loss at twenty-five, out within two days. A hundred sixty-six trades, thirty-eight percent won — the only rule that roughly broke even, up ninety-six dollars.
 
-Here is what four simple rules actually did. Ape at birth — buy one hour after launch, take profit at double, stop loss at half: a hundred sixty-six trades, only twenty-six percent won, median trade down fifty-one percent, total loss one thousand six hundred forty-four dollars.
+And the other three rules? Ape at birth — buy one hour after launch, double or half: a hundred sixty-six trades, only twenty-six percent won, down one thousand six hundred forty-four dollars. Wait twenty-four hours first? Worse — ninety-nine trades, thirteen percent won, down one thousand two hundred ten. And diamond hands, holding up to thirty days chasing five-x: the worst of all, down four thousand twenty-one dollars.
 
-Wait twenty-four hours first? Worse — ninety-nine trades, thirteen percent won, down one thousand two hundred ten dollars.
+The bias toggle is the point of the tool. Drop the pools that are dead today, and the numbers barely move — and for the long hold, they get worse. The biggest winners were pools that pumped, then died. The trade had already exited at take-profit before the pool died, so dropping the dead removes winners too. The best and worst trades are listed, each one linked to its GeckoTerminal page. Every number traces back to CoinGecko — the DATA panel names the exact calls: the megafilter for new pools, and hourly candles per pool.
 
-The quick flip — take profit at fifty percent, stop loss at twenty-five, out within two days: the only rule that roughly broke even, up ninety-six dollars.
+And the COHORT panel says what was tested: four hundred ninety-nine pools created on November the third, forty-two thousand nine hundred twenty-eight hourly candles, snapshot December the third, sixteen forty-four UTC. Dead pools included, on purpose.
 
-And diamond hands — hold up to thirty days chasing five-x: the worst of all, down four thousand twenty-one dollars.
-
-The bias toggle is the point of the tool. Drop the pools that are dead today, and the numbers barely move — and for the long hold, they get worse. The bias-gap panel shows the difference line by line. The biggest winners were pools that pumped, then died. The trade had already exited at take-profit before the pool died, so dropping the dead removes winners too.
-
-Everything is reproducible — the same engine runs in Python, the method and the limits are printed on the page, because a number without its limits is a trap. One click copies the whole result.
+The method, the definitions, and the limits are printed on the page, because a number without its limits is a trap. One click copies the whole result.
 
 LongTail Backtester. Built for the Long Tail hackathon, Trading track. Live now at longtail-sol-backtester dot vercel dot app.
+
+---
+v2 (2026-12-04): re-recorded for commits dce3a64 + b4f1a19 — reading order verdict → How to read this → Strategy Lab → results → Evidence & method appendix; COHORT // WHAT WAS TESTED panel; pixel-art gecko logo in topbar/hero/favicon; expanded per-trade detail and canonical-strategy rows. Footage: test/record2.py (take 3, 146.7s, 0 page errors), local server 127.0.0.1:8131, Playwright record_video 1280x720. Preset C recompute verified on camera: +$96 / 38.0% win, median -23.6%, max drawdown -$521. Assembly: test/assemble2.py (setpts retiming per chunk; Limits footage cut — jump from Definitions to scroll-up outro). Final video: demo-video-trading.mp4, 146.23s (2:26), 1280x720 H.264+AAC, 6.85 MB, audio mean -20.3 dB / max -0.8 dB, frames verified by eye at 5/25/45/60/80/95/110/125/140s. Numbers kept honest: A −$1,644/25.9%, B −$1,210/13.1%, C +$96/38.0%, D −$4,021/10.8%; snapshot 2026-12-03 16:44:03 UTC, 499 pools, 42,928 candles.
+VOICE NOTE: narration is Edge TTS en-US-GuyNeural (test/gen_narr.py, chunks test/narr2/ch1..ch8.mp3), NOT ElevenLabs George — the ElevenLabs account was quota-exhausted when recording (5 credits left; each chunk needs 166-354). Same warm male narrator register, different voice. If Lyso wants George back, re-generate the 8 chunks with ElevenLabs once the quota resets and re-run test/assemble2.py (segment table unchanged).
