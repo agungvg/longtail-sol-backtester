@@ -1,8 +1,8 @@
 Most backtests of buying new memecoins lie to you. They quietly drop the dead tokens — the ones that rugged, faded to zero, or vanished from the index. Drop the losers after the fact, and any rule looks good.
 
-This is the LongTail Backtester. It replays your rule on every Solana pool created on one day — November the 3rd — dead or alive. Four hundred ninety-nine pools, forty-two thousand nine hundred twenty-eight hourly price candles, all from CoinGecko.
+This is the LongTail Backtester — a trading terminal for the memecoin graveyard. A ticker tape across the top scrolls the four rules and their results. It replays your rule on every Solana pool created on one day — November the 3rd — dead or alive. Four hundred ninety-nine pools, forty-two thousand nine hundred twenty-eight hourly price candles, all from CoinGecko.
 
-You set the rule: how long after launch to buy, take-profit, stop-loss, how long to hold, fees and slippage. The lab replays every pool instantly, in your browser.
+You set the rule in the Strategy Lab. Pick a preset card, or move the sliders — how long after launch to buy, take-profit, stop-loss, how long to hold, fees and slippage. The lab replays every pool instantly, in your browser, and the equity curve redraws itself.
 
 Here is what four simple rules actually did. Ape at birth — buy one hour after launch, take profit at double, stop loss at half: a hundred sixty-six trades, only twenty-six percent won, median trade down fifty-one percent, total loss one thousand six hundred forty-four dollars.
 
@@ -12,8 +12,8 @@ The quick flip — take profit at fifty percent, stop loss at twenty-five, out w
 
 And diamond hands — hold up to thirty days chasing five-x: the worst of all, down four thousand twenty-one dollars.
 
-The bias toggle is the point of the tool. Drop the pools that are dead today, and the numbers barely move — and for the long hold, they get worse. The biggest winners were pools that pumped, then died. The trade had already exited at take-profit before the pool died, so dropping the dead removes winners too.
+The bias toggle is the point of the tool. Drop the pools that are dead today, and the numbers barely move — and for the long hold, they get worse. The bias-gap panel shows the difference line by line. The biggest winners were pools that pumped, then died. The trade had already exited at take-profit before the pool died, so dropping the dead removes winners too.
 
-Everything is reproducible — the same engine runs in Python, the method and the limits are printed on the page, because a number without its limits is a trap.
+Everything is reproducible — the same engine runs in Python, the method and the limits are printed on the page, because a number without its limits is a trap. One click copies the whole result.
 
 LongTail Backtester. Built for the Long Tail hackathon, Trading track. Live now at longtail-sol-backtester dot vercel dot app.
