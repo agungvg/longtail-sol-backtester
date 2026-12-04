@@ -223,6 +223,42 @@
   .trade-card .t-nums { text-align: right; flex-shrink: 0; }
   .trade-card .t-nums b { display: block; font-family: var(--mono); font-size: .95rem; }
   .trade-card .t-nums span { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+  .trade-card .t-detail { font-family: var(--mono); font-size: .74rem; color: var(--muted);
+    margin-top: 5px; line-height: 1.65; overflow-wrap: anywhere; }
+  .trade-card .t-detail b { color: var(--text); font-weight: 700; }
+  .src-line { color: var(--faint); font-size: .8rem; margin: 10px 2px 0; font-family: var(--mono); }
+  .src-line b { color: var(--muted); }
+
+  /* cohort panel */
+  .cohort-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .cohort-cell { border: 1px solid var(--line); border-radius: 8px; background: var(--bg-soft); padding: 12px 14px; min-width: 0; }
+  .cohort-cell h3 { margin: 0 0 6px; font-family: var(--mono); font-size: .78rem; letter-spacing: .1em; color: var(--grn-bright); }
+  .cohort-cell .kv { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem;
+    color: var(--muted); padding: 2.5px 0; border-bottom: 1px dashed var(--line-soft); }
+  .cohort-cell .kv:last-child { border-bottom: 0; }
+  .cohort-cell .kv b { color: var(--text); font-family: var(--mono); text-align: right; }
+  .cohort-cell p { margin: 0; font-size: .85rem; color: var(--muted); }
+  .cohort-cell p b { color: var(--text); }
+
+  /* canonical detail rows */
+  .row-toggle { font: inherit; color: var(--grn-bright); background: none; border: 0; cursor: pointer;
+    font-family: var(--mono); font-size: .72rem; font-weight: 700; letter-spacing: .06em; padding: 2px 0 0; }
+  .row-toggle:hover { text-decoration: underline; }
+  tr.canon-detail td { background: var(--bg-soft); padding: 14px 16px; }
+  .canon-detail-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .canon-detail h4 { margin: 0 0 6px; font-family: var(--mono); font-size: .72rem; letter-spacing: .1em; color: var(--grn-bright); }
+  .canon-detail .kv { display: flex; justify-content: space-between; gap: 8px; font-size: .83rem;
+    color: var(--muted); padding: 2px 0; border-bottom: 1px dashed var(--line-soft); }
+  .canon-detail .kv:last-child { border-bottom: 0; }
+  .canon-detail .kv b { color: var(--text); font-family: var(--mono); text-align: right; }
+  .canon-detail .fine { font-size: .78rem; color: var(--faint); margin: 6px 0 0; }
+
+  /* definitions */
+  .def-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  .def-grid .kv { display: flex; gap: 12px; font-size: .88rem; color: var(--muted);
+    padding: 7px 0; border-bottom: 1px dashed var(--line-soft); }
+  .def-grid .kv:last-child { border-bottom: 0; }
+  .def-grid .kv b { color: var(--grn-bright); font-family: var(--mono); flex-shrink: 0; min-width: 130px; }
 
   /* how to read */
   .howto { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -289,6 +325,12 @@
     .candles em { display: none; }
     .prov-grid { grid-template-columns: repeat(2, 1fr); }
     .prov-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .cohort-grid { grid-template-columns: 1fr; }
+    .canon-detail-grid { grid-template-columns: repeat(2, 1fr); }
+    .def-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .canon-detail-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -327,6 +369,8 @@
 
 <div class="wrap">
   <div class="stats" id="stats"></div>
+  <p class="meta" style="margin-top:10px">All four cards · snapshot 2026-12-03 16:44:03 UTC · n = trades under the current Lab rule ·
+    fee 0.25% + slippage 1% each way · $100 per trade unless changed in the Lab below.</p>
 </div>
 
 <main class="wrap">
@@ -349,9 +393,59 @@
       <b>GeckoTerminal</b> pool page.</p>
     <p class="prov-note"><span class="warn">Snapshot, not live prices.</span> Pools are judged as they were
       at 2026-12-03 16:44 UTC — dead pools included, never dropped.</p>
+    <p class="prov-note">Cohort mix, candle coverage and why most pools never traded:
+      <b>COHORT // WHAT WAS TESTED</b> below — every figure computed from <code>web/backtest.json</code>.</p>
     <p class="prov-links">Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> ·
       Pool pages: <a href="https://www.geckoterminal.com/solana" target="_blank" rel="noopener">GeckoTerminal</a> ·
       <a href="https://github.com/agungvg/longtail-sol-backtester" target="_blank" rel="noopener">Reproduce it — collect.py + backtest.py ↗</a></p>
+  </section>
+
+  <section class="prov" aria-label="Cohort composition" id="cohort">
+    <div class="prov-head"><h2>COHORT // WHAT WAS TESTED</h2><span>499 POOLS · COMPUTED FROM web/backtest.json · SNAPSHOT 2026-12-03 16:44:03 UTC</span></div>
+    <div class="cohort-grid">
+      <div class="cohort-cell"><h3>STATUS AT SNAPSHOT</h3>
+        <div class="kv"><span>Alive — reserve ≥ $1,000 and ≥ 1 trade / 24h</span><b>110 · 22.0%</b></div>
+        <div class="kv"><span>Weak — reserve $100–$1,000, or ≥ $1,000 with 0 trades / 24h</span><b>222 · 44.5%</b></div>
+        <div class="kv"><span>Dead — reserve &lt; $100</span><b>167 · 33.5%</b></div>
+        <div class="kv"><span>Weak split: $100–$1,000 band / ≥ $1,000, no trades</span><b>21 / 201</b></div>
+        <div class="kv"><span>Pools at $0 reserve</span><b>14</b></div>
+      </div>
+      <div class="cohort-cell"><h3>WHERE THEY TRADE</h3>
+        <div class="kv"><span>Pump.fun</span><b>162 · 32.5%</b></div>
+        <div class="kv"><span>Meteora DAMM V2</span><b>145 · 29.1%</b></div>
+        <div class="kv"><span>PumpSwap</span><b>113 · 22.6%</b></div>
+        <div class="kv"><span>Raydium / Orca / Raydium CLMM</span><b>15 / 15 / 13</b></div>
+        <div class="kv"><span>Manifest / Raydium Launchlab</span><b>12 / 12</b></div>
+        <div class="kv"><span>Other (Meteora 4, StonkFun 3, Meteora DBC 3, ZeroFi 1, Moonshot 1)</span><b>12</b></div>
+      </div>
+      <div class="cohort-cell"><h3>CANDLE COVERAGE</h3>
+        <div class="kv"><span>Total hourly candles</span><b>42,928</b></div>
+        <div class="kv"><span>Candles per pool — median / mean</span><b>17 / 86.0</b></div>
+        <div class="kv"><span>Range per pool</span><b>1 – 742</b></div>
+        <div class="kv"><span>Pools with &lt; 24 candles (under a day of trading)</span><b>285 · 57.1%</b></div>
+        <div class="kv"><span>Pools with exactly 1 candle</span><b>2</b></div>
+        <div class="kv"><span>Last candle in the snapshot</span><b>2026-12-03 16:00 UTC</b></div>
+      </div>
+      <div class="cohort-cell"><h3>CREATED WINDOW</h3>
+        <p>Intake window <b>720–744h</b> before 2026-12-03 15:00 UTC (CoinGecko megafilter).
+          First pool created <b>2026-11-02 17:00:48 UTC</b>, last <b>2026-11-03 15:06:26 UTC</b> —
+          the "Nov 3" cohort in UTC terms.</p>
+      </div>
+      <div class="cohort-cell"><h3>RESERVE AT SNAPSHOT</h3>
+        <p>Median <b>$1,513.20</b>, range <b>$0 – $433,017,142</b>. The mean ($3,615,848) is
+          meaningless here — a few stablecoin pools hold hundreds of millions. Reserve is the
+          snapshot value at 2026-12-03 16:44 UTC, <b>not</b> the reserve at entry.</p>
+      </div>
+      <div class="cohort-cell"><h3>WHY ONLY 166 OF 499 TRADED</h3>
+        <p>Rules A / C / D: <b>166 tradable (33.3%)</b> — 63 pools never traded within 24h after
+          the entry target, 270 had entry-hour volume under $100. Rule B (+24h entry):
+          <b>99 tradable (19.8%)</b> — 223 never traded, 177 under $100. Skipped pools are
+          not losers or winners; they simply never met the entry filter.</p>
+      </div>
+    </div>
+    <p class="prov-note">Status, DEX, reserve and candle counts are read straight from
+      <code>web/backtest.json</code> (499 pools, 0 failed intake). Recompute them with
+      <code>python3 backtest.py</code> / <code>collect.py</code> — nothing on this page is hand-typed from memory.</p>
   </section>
 
   <section>
@@ -408,7 +502,7 @@
   </section>
 
   <section>
-    <div class="section-head"><h2>How trades ended</h2></div>
+    <div class="section-head"><h2>How trades ended</h2><p id="exits-note">Closed trades under the current rule.</p></div>
     <div class="exits" id="exits"></div>
   </section>
 
@@ -431,6 +525,7 @@
         <div class="bias-rows" id="bias-flattered-rows"></div>
       </div>
       <div class="bias-delta" id="bias-delta">Computing the gap…</div>
+      <p class="src-line" id="bias-note" style="grid-column:1/-1">Dead = reserve &lt; $100 at the 2026-12-03 16:44 UTC snapshot (167 of 499 pools).</p>
     </div>
   </section>
 
@@ -451,6 +546,8 @@
 
   <section>
     <div class="section-head"><h2>Canonical strategies</h2><p>Four rules, same cohort, same costs — precomputed, reproducible with <code>python3 backtest.py</code>.</p></div>
+    <p class="src-line" style="margin:-6px 2px 10px">All four: <b>$100 per trade · 0.25% fee + 1% slippage each way · snapshot 2026-12-03 16:44:03 UTC</b> ·
+      click <b>▸ details</b> on any row for exits, best / worst trade, the dead-excluded rerun, and why the other pools never traded.</p>
     <div class="panel table-wrap"><table id="canon-table">
       <thead><tr><th>Strategy</th><th class="num">Trades</th><th class="num">Win rate</th>
         <th class="num">Median</th><th class="num">Mean</th><th class="num">Total P&amp;L</th><th class="num">Max drawdown</th></tr></thead>
@@ -458,9 +555,31 @@
     </table></div>
   </section>
 
+  <section class="method panel">
+    <h2>Definitions — what each number means</h2>
+    <div class="def-grid">
+      <div class="kv"><b>Win</b><span>One trade whose return after costs is &gt; 0. Win rate = wins ÷ trades.</span></div>
+      <div class="kv"><b>Median / Mean</b><span>Per-trade return across the strategy's trades, equal-weighted, after fee + slippage.</span></div>
+      <div class="kv"><b>Total P&amp;L</b><span>Sum of per-trade returns × position size ($100 by default). One trade = one $100 bet.</span></div>
+      <div class="kv"><b>Max drawdown</b><span>Largest peak-to-trough fall of the equity curve, trades in entry order, in dollars.</span></div>
+      <div class="kv"><b>TP / SL exit</b><span>First later candle whose high ≥ entry × (1 + TP), or low ≤ entry × (1 − SL). Exit is at the TP / SL level, not the candle extreme.</span></div>
+      <div class="kv"><b>Max-hold / Ran out</b><span>Max-hold: close of the first candle at or after entry + max hold. Ran out: candles ended first — exit at the last traded close.</span></div>
+      <div class="kv"><b>Tradable</b><span>A pool counts only if a candle appears within 24h after the entry target AND its entry-hour volume ≥ the minimum ($100). The rest are skipped, not scored.</span></div>
+      <div class="kv"><b>Reserve</b><span>Snapshot value at 2026-12-03 16:44 UTC — used only for the alive / weak / dead label, never as an entry filter.</span></div>
+      <div class="kv"><b>Alive / Weak / Dead</b><span>Alive: reserve ≥ $1,000 and ≥ 1 trade in 24h. Dead: reserve &lt; $100. Weak: everything in between.</span></div>
+      <div class="kv"><b>Costs</b><span>Swap fee + slippage charged on entry AND on exit (defaults 0.25% + 1% each way). No gas, no MEV, no failed transactions.</span></div>
+    </div>
+  </section>
+
   <section>
     <div class="section-head"><h2>Best &amp; worst trades</h2><p>Current strategy, after costs.</p></div>
     <div class="trade-groups" id="trade-cards"></div>
+    <p class="src-line">Entry / exit prices are <b>fills after the current fee + slippage</b> (Lab settings above).
+      Pool age at entry is the <b>true age</b> (entry time − creation time) — it can exceed the Lab's entry-delay
+      target when the first candle after the target comes later. <b>Reserve is the snapshot value</b> at 2026-12-03 16:44 UTC, not the reserve at entry.
+      Every card links to its <b>GeckoTerminal</b> pool page — verify any trade there.
+      Hold can run past max hold when a pool stops trading: the exit fires on the next candle with trades
+      (e.g. FOMO under rule A held 22d 22h despite a 7-day max hold — it has only 21 candles).</p>
   </section>
 
   <section class="method panel">
@@ -524,6 +643,34 @@ const pct = (x, d=1) => (x*100).toFixed(d) + "%";
 const sgn = (x, d=1) => (x>=0?"+":"") + (x*100).toFixed(d) + "%";
 const money = x => (x>=0?"+$":"−$") + Math.abs(x).toLocaleString("en-US", {maximumFractionDigits: 0});
 const fmtUSD = x => "$" + x.toLocaleString("en-US", {maximumFractionDigits: 0});
+/* Display-only formatters: prices span $0.0000001–$1, so use significant figures. */
+const fmtPx = x => {
+  if (!x || x <= 0) return "$0";
+  if (x >= 1000) return "$" + x.toLocaleString("en-US", {maximumFractionDigits: 2});
+  if (x >= 1) return "$" + x.toFixed(4);
+  return "$" + Number(x.toPrecision(4)).toString();
+};
+const fmtMoney2 = x => {
+  if (x == null) return "—";
+  if (x < 1) return "$" + x.toFixed(2);
+  return "$" + Math.round(x).toLocaleString("en-US");
+};
+const fmtTs = ts => new Date(ts * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+const fmtHold = h => {
+  if (h < 1) return Math.round(h * 60) + "m";
+  if (h < 24) return Math.round(h) + "h";
+  const d = Math.floor(h / 24), r = Math.round(h % 24);
+  return d + "d" + (r ? " " + r + "h" : "");
+};
+/* Why pools never traded, per canonical rule — mirror of backtest.py entry
+   logic (no candle within 24h after entry target, or entry-hour vol < $100).
+   Cross-checked: tradable counts reproduce results.json exactly (A/C/D 166, B 99). */
+const SKIP = {
+  "A — Ape at birth":   { tradable: 166, noCandle: 63,  lowVol: 270 },
+  "B — Patient dip":    { tradable: 99,  noCandle: 223, lowVol: 177 },
+  "C — Quick flip":     { tradable: 166, noCandle: 63,  lowVol: 270 },
+  "D — Diamond hands":  { tradable: 166, noCandle: 63,  lowVol: 270 },
+};
 
 function runTrade(p, st) {
   const k = p.k; // [ts, o, h, l, c, v] — absolute unix seconds, 6-sig-fig prices
@@ -540,21 +687,24 @@ function runTrade(p, st) {
   const fee = st.fee/100, slip = st.slip/100;
   const entryPx = entry[1] * (1 + fee + slip);
   const tpPx = entry[1] * (1 + st.tp/100), slPx = entry[1] * (1 - st.sl/100);
-  let exitPx = null, how = null, exitTs = null;
+  let exitPx = null, exitRaw = null, how = null, exitTs = null;
   for (const c of k) {
     if (c[0] <= entry[0]) continue;
-    if (c[2] >= tpPx) { exitPx = tpPx; how = "TP"; }
-    else if (c[3] <= slPx) { exitPx = slPx; how = "SL"; }
-    else if (c[0] >= entry[0] + holdSec) { exitPx = c[4]; how = "max-hold"; }
+    if (c[2] >= tpPx) { exitRaw = tpPx; exitPx = tpPx; how = "TP"; }
+    else if (c[3] <= slPx) { exitRaw = slPx; exitPx = slPx; how = "SL"; }
+    else if (c[0] >= entry[0] + holdSec) { exitRaw = c[4]; exitPx = c[4]; how = "max-hold"; }
     if (exitPx !== null) { exitTs = c[0]; break; }
   }
   if (exitPx === null) {
     const last = k[k.length-1];
-    exitPx = last[4]; exitTs = last[0]; how = "ran out";
+    exitRaw = last[4]; exitPx = last[4]; exitTs = last[0]; how = "ran out";
   }
   exitPx = exitPx * (1 - fee - slip);
   return { pool: p.a, name: p.n, dex: p.d, status: p.s, entryTs: entry[0],
-           exitTs, how, ret: exitPx/entryPx - 1 };
+           exitTs, how, ret: exitPx/entryPx - 1,
+           entryPxRaw: entry[1], entryFill: entryPx, exitRaw, exitFill: exitPx,
+           entryVol: entry[5], holdHrs: (exitTs - entry[0]) / 3600,
+           reserveUsd: p.r, createdTs: p.c };
 }
 
 function runAll(pools, st) {
@@ -587,7 +737,7 @@ function renderStats(m) {
   const cls = v => v >= 0 ? "good" : "bad";
   el.innerHTML =
     `<div class="stat ${cls(m.pnl)}"><b>${money(m.pnl)}</b><span>Total P&amp;L · ${m.n} trades</span><em>$${state.size} per trade, after costs</em></div>` +
-    `<div class="stat"><b>${pct(m.win)}</b><span>Win rate</span><em>median trade ${sgn(m.median)}</em></div>` +
+    `<div class="stat"><b>${pct(m.win)}</b><span>Win rate</span><em>n=${m.n} trades · median ${sgn(m.median)} · snapshot Dec 3, 16:44 UTC</em></div>` +
     `<div class="stat ${cls(m.mean)}"><b>${sgn(m.mean)}</b><span>Mean return / trade</span><em>best ${sgn(m.best,0)} · worst ${sgn(m.worst,0)}</em></div>` +
     `<div class="stat bad"><b>−$${Math.abs(m.mdd).toLocaleString("en-US",{maximumFractionDigits:0})}</b><span>Max drawdown</span><em>peak-to-trough on the equity curve</em></div>`;
 }
@@ -621,6 +771,9 @@ function renderChart(eq) {
 function renderExits(m) {
   const colors = { TP: "var(--grn)", SL: "var(--red)", "max-hold": "var(--amber)", "ran out": "var(--amber)" };
   const labels = { TP: "Took profit", SL: "Stopped out", "max-hold": "Max hold reached", "ran out": "Ran out of candles" };
+  $("exits-note").textContent = m.n
+    ? `n=${m.n} closed trades under the current rule · fee ${state.fee}% + slippage ${state.slip}% each way · $${state.size} per trade · snapshot 2026-12-03 16:44 UTC.`
+    : "No closed trades under the current rule.";
   $("exits").innerHTML = Object.keys(labels).map(k => {
     const c = m.exits[k], share = m.n ? c/m.n*100 : 0;
     return `<div class="exit"><b class="mono">${c}</b><span>${labels[k]} · ${share.toFixed(0)}%</span>
@@ -647,10 +800,50 @@ function renderBias() {
     $("bias-delta").innerHTML =
       `Δ GAP — all pools vs dead excluded: P&amp;L <b>${money(dPnl)}</b> · mean <b>${dMean >= 0 ? "+" : ""}${dMean.toFixed(1)} pts</b> · ` +
       `<span class="warn">dropping the dead barely moves it — and the wrong way.</span>`;
+    $("bias-note").textContent =
+      `Dead = reserve < $100 at the 2026-12-03 16:44 UTC snapshot (167 of 499 pools). ` +
+      `Under this rule, ${a.m.n - b.m.n} of ${a.m.n} trades are in pools dead today — ` +
+      `excluding them drops n from ${a.m.n} to ${b.m.n}.`;
   } else {
     $("bias-delta").textContent = "No trades under the current rule — the gap cannot be computed.";
+    $("bias-note").textContent = "Dead = reserve < $100 at the 2026-12-03 16:44 UTC snapshot (167 of 499 pools).";
   }
   return a;
+}
+
+function canonDetail(c, m, mEx) {
+  /* Expandable per-strategy detail: exits, best/worst, dead-excluded rerun, skip reasons.
+     All figures from results.json except SKIP (verified mirror of backtest.py entry logic). */
+  const ex = m.exits, n = m.n;
+  const pctN = v => (v / n * 100).toFixed(1) + "%";
+  const skip = SKIP[c.name] || { tradable: n, noCandle: 0, lowVol: 0 };
+  const exBlock = mEx
+    ? `<div class="kv"><span>Trades (dead excluded)</span><b>${mEx.n}</b></div>` +
+      `<div class="kv"><span>Win rate</span><b>${pct(mEx.win_rate)}</b></div>` +
+      `<div class="kv"><span>Mean return</span><b>${sgn(mEx.mean_ret)}</b></div>` +
+      `<div class="kv"><span>Total P&amp;L</span><b>${money(mEx.pnl_usd)}</b></div>` +
+      `<div class="kv"><span>Δ P&amp;L (all pools − dead excluded)</span><b>${money(Math.round(m.pnl_usd) - Math.round(mEx.pnl_usd))}</b></div>`
+    : `<p class="fine">Dead-excluded rerun not in results.json — run backtest.py --dump-results.</p>`;
+  return `<td colspan="7"><div class="canon-detail-grid">
+    <div><h4>WHY ONLY ${n} OF 499 TRADED</h4>
+      <div class="kv"><span>Tradable</span><b>${skip.tradable} (${(skip.tradable / 499 * 100).toFixed(1)}%)</b></div>
+      <div class="kv"><span>No candle within 24h after entry target</span><b>${skip.noCandle}</b></div>
+      <div class="kv"><span>Entry-hour volume &lt; $100</span><b>${skip.lowVol}</b></div>
+      <p class="fine">Skipped pools are not scored — they never met the entry filter.</p></div>
+    <div><h4>HOW TRADES ENDED · n=${n}</h4>
+      <div class="kv"><span>Took profit</span><b>${ex.TP} · ${pctN(ex.TP)}</b></div>
+      <div class="kv"><span>Stopped out</span><b>${ex.SL} · ${pctN(ex.SL)}</b></div>
+      <div class="kv"><span>Max hold reached</span><b>${ex["max-hold"]} · ${pctN(ex["max-hold"])}</b></div>
+      <div class="kv"><span>Ran out of candles</span><b>${ex["ran out"]} · ${pctN(ex["ran out"])}</b></div></div>
+    <div><h4>BEST / WORST SINGLE TRADE</h4>
+      <div class="kv"><span>Best return (after costs)</span><b class="pos">${sgn(m.best)}</b></div>
+      <div class="kv"><span>Worst return (after costs)</span><b class="neg">${sgn(m.worst)}</b></div>
+      <div class="kv"><span>Best $ P&amp;L ($100/trade)</span><b>${money(m.best * 100)}</b></div>
+      <div class="kv"><span>Worst $ P&amp;L ($100/trade)</span><b>${money(m.worst * 100)}</b></div>
+      <p class="fine">Returns only — pool identity for the canonical best/worst is not stored in results.json.</p></div>
+    <div><h4>DEAD POOLS EXCLUDED</h4>${exBlock}
+      <p class="fine">Same rule, same costs — only the 167 dead pools (reserve &lt; $100) dropped.</p></div>
+  </div></td>`;
 }
 
 function renderCanon() {
@@ -658,13 +851,22 @@ function renderCanon() {
   if (RESULTS) {
     tb.innerHTML = RESULTS.canonical.map(c => {
       const m = c.metrics;
-      return `<tr><td><b>${c.name}</b><br><span style="color:var(--faint);font-size:.8rem">${c.rule}</span></td>
+      return `<tr><td><b>${c.name}</b><br><span style="color:var(--faint);font-size:.8rem">${c.rule}</span><br>` +
+        `<button class="row-toggle" type="button" data-name="${c.name}" aria-expanded="false">▸ details</button></td>
         <td class="num">${m.n}</td><td class="num">${pct(m.win_rate)}</td>
         <td class="num ${m.median_ret>=0?"pos":"neg"}">${sgn(m.median_ret)}</td>
         <td class="num ${m.mean_ret>=0?"pos":"neg"}">${sgn(m.mean_ret)}</td>
         <td class="num ${m.pnl_usd>=0?"pos":"neg"}">${money(m.pnl_usd)}</td>
-        <td class="num">−$${Math.abs(m.max_dd_usd).toLocaleString("en-US",{maximumFractionDigits:0})}</td></tr>`;
+        <td class="num">−$${Math.abs(m.max_dd_usd).toLocaleString("en-US",{maximumFractionDigits:0})}</td></tr>` +
+        `<tr class="canon-detail" data-detail="${c.name}" style="display:none">${canonDetail(c, m, c.metrics_ex_dead)}</tr>`;
     }).join("");
+    tb.querySelectorAll(".row-toggle").forEach(btn => btn.addEventListener("click", () => {
+      const row = tb.querySelector(`tr[data-detail="${btn.dataset.name}"]`);
+      const open = row.style.display === "none";
+      row.style.display = open ? "" : "none";
+      btn.textContent = open ? "▾ hide" : "▸ details";
+      btn.setAttribute("aria-expanded", String(open));
+    }));
     return;
   }
   tb.innerHTML = Object.entries(PRESETS).map(([name, p]) => {
@@ -684,7 +886,10 @@ function renderTrades(trades) {
   const tag = h => ({ TP: "tp", SL: "sl", "max-hold": "hold", "ran out": "out" })[h];
   const card = (t, i) => `<div class="trade-card"><span class="t-rank">#${i+1}</span>
     <div class="t-main"><div class="t-name"><a href="https://www.geckoterminal.com/solana/pools/${t.pool}" target="_blank" rel="noopener">${t.name}</a></div>
-    <div class="t-sub">${t.dex} · <span class="tag ${t.status}">${t.status}</span> · <span class="tag ${tag(t.how)}">${t.how}</span></div></div>
+    <div class="t-sub">${t.dex} · <span class="tag ${t.status}">${t.status}</span> · <span class="tag ${tag(t.how)}">${t.how}</span></div>
+    <div class="t-detail">Entry <b>${fmtPx(t.entryFill)}</b> → exit <b>${fmtPx(t.exitFill)}</b> · held <b>${fmtHold(t.holdHrs)}</b><br>` +
+    `Entered ${fmtTs(t.entryTs)} · pool age at entry <b>${fmtHold((t.entryTs - t.createdTs) / 3600)}</b> · exited ${fmtTs(t.exitTs)}<br>` +
+    `Entry-hour volume <b>${fmtMoney2(t.entryVol)}</b> · reserve at snapshot <b>${fmtMoney2(t.reserveUsd)}</b></div></div>
     <div class="t-nums"><b class="${t.ret>=0?"pos":"neg"}">${sgn(t.ret)}</b><span>${money(t.ret*state.size)}</span></div></div>`;
   $("trade-cards").innerHTML =
     `<div class="trade-group best"><h3>▲ TOP 5 WINNERS</h3>${best.map(card).join("") || "<p style='color:var(--muted)'>No trades for this rule.</p>"}</div>` +
@@ -697,6 +902,10 @@ function renderAll() {
   renderStats(m); renderChart(m.eq); renderExits(m); renderTrades(trades);
   const honest = renderBias();
   const d = honest.m.n ? honest.m : null;
+  $("eq-note").textContent = d
+    ? `Cumulative P&L, $${state.size} per trade, trades in entry order. n=${d.n} trades · final ${money(d.pnl)} · ` +
+      `max drawdown −$${Math.abs(d.mdd).toLocaleString("en-US", { maximumFractionDigits: 0 })} · snapshot 2026-12-03 16:44 UTC.`
+    : "Cumulative P&L, trades in entry order. No trades under the current rule.";
   const biasNote = state.exDead
     ? `<span class="warn">You are looking at the version with dead pools excluded.</span>`
     : `And that <span class="warn">includes the dead ones</span>. Flip the toggle to see how much
@@ -721,8 +930,9 @@ function copyResults() {
     `LongTail Backtester — ${rule}\n` +
     `Rule: entry +${state.delay}h, min vol $${state.minVol}, TP +${state.tp}%, SL -${state.sl}%, hold ${state.hold}h, $${state.size}/trade, fee ${state.fee}%, slippage ${state.slip}%${state.exDead ? ", dead pools excluded" : ""}\n` +
     `Trades: ${m.n} · Win rate: ${pct(m.win)} · Median: ${sgn(m.median)} · Mean: ${sgn(m.mean)} · Total P&L: ${money(m.pnl)} · Max drawdown: -$${Math.abs(m.mdd).toLocaleString("en-US", { maximumFractionDigits: 0 })}\n` +
+    `Exits: TP ${m.exits.TP} · SL ${m.exits.SL} · max-hold ${m.exits["max-hold"]} · ran out ${m.exits["ran out"]} · Best trade: ${sgn(m.best)} · Worst trade: ${sgn(m.worst)}\n` +
     `${gap}\n` +
-    `Cohort: 499 pools created 2026-11-03 · 42,928 hourly candles · https://longtail-sol-backtester.vercel.app/`;
+    `Cohort: 499 pools created 2026-11-03 · 42,928 hourly candles · snapshot 2026-12-03T16:44:03Z · https://longtail-sol-backtester.vercel.app/`;
   const btn = $("copy-results");
   const done = () => { btn.textContent = "✓ Copied"; btn.classList.add("done"); setTimeout(() => { btn.textContent = "⧉ Copy results"; btn.classList.remove("done"); }, 2000); };
   if (navigator.clipboard && navigator.clipboard.writeText) {

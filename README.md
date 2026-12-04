@@ -147,6 +147,9 @@ are included. No data or math changed — presentation only.
 - `docs/screenshots/desktop-results.png` — equity curve, exits, bias gap
 - `docs/screenshots/desktop-trades.png` — canonical strategies + best/worst trades
 - `docs/screenshots/mobile.png` — mobile layout
+- `docs/screenshots/data-detail-desktop.png` — full page after the data-detail pass: COHORT panel, per-trade detail, definitions
+- `docs/screenshots/data-detail-canon.png` — expanded canonical-strategy detail rows (exits, best/worst, dead-excluded, skip reasons)
+- `docs/screenshots/data-detail-mobile.png` — mobile layout with the new detail sections
 
 ## Attribution
 
