@@ -234,6 +234,30 @@
   .caveats { border: 1px solid rgba(255,176,0,.5); background: var(--amber-dim);
     border-radius: var(--radius); padding: 18px 20px; }
   .caveats h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--amber); font-family: var(--mono); }
+
+  /* data provenance — DATA // COINGECKO */
+  .prov { border: 1px solid rgba(43,255,136,.45); background:
+    linear-gradient(180deg, rgba(43,255,136,.06), var(--panel)); border-radius: var(--radius);
+    padding: 18px 20px; }
+  .prov-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .prov-head h2 { margin: 0; font-family: var(--mono); font-size: 1.05rem; letter-spacing: .04em; }
+  .prov-head h2::before { content: "> "; color: var(--grn); }
+  .prov-head span { font-family: var(--mono); font-size: .74rem; color: var(--muted); letter-spacing: .08em; }
+  .prov-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .prov-stat { border: 1px solid var(--line); border-radius: 8px; background: var(--bg-soft); padding: 10px 12px; min-width: 0; }
+  .prov-stat b { display: block; font-family: var(--mono); font-size: 1.05rem; color: var(--grn-bright);
+    overflow-wrap: anywhere; }
+  .prov-stat span { color: var(--muted); font-size: .76rem; }
+  .prov-code { font-family: var(--mono); font-size: .8rem; color: var(--muted); background: var(--bg-soft);
+    border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 0 0 12px;
+    overflow-x: auto; white-space: pre; line-height: 1.7; }
+  .prov-code b { color: var(--grn-bright); font-weight: 700; }
+  .prov-code .dim { color: var(--faint); }
+  .prov-note { color: var(--muted); font-size: .88rem; margin: 0 0 8px; }
+  .prov-note b { color: var(--text); }
+  .prov-note .warn { color: var(--amber); }
+  .prov-links { font-family: var(--mono); font-size: .8rem; color: var(--muted); margin: 0; }
+  .prov-links a { font-weight: 700; }
   .caveats ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: .92rem; }
   .caveats li { margin-bottom: 7px; }
   .caveats li b { color: var(--text); }
@@ -263,6 +287,8 @@
     .copy-btn { margin-left: 0; }
     .prompt { font-size: .76rem; white-space: normal; overflow-x: visible; overflow-wrap: anywhere; }
     .candles em { display: none; }
+    .prov-grid { grid-template-columns: repeat(2, 1fr); }
+    .prov-code { white-space: pre-wrap; overflow-wrap: anywhere; }
   }
 </style>
 </head>
@@ -304,6 +330,30 @@
 </div>
 
 <main class="wrap">
+  <section class="prov" aria-label="CoinGecko data provenance">
+    <div class="prov-head"><h2>DATA // COINGECKO</h2><span>WHERE EVERY NUMBER ON THIS PAGE COMES FROM</span></div>
+    <div class="prov-grid">
+      <div class="prov-stat"><b>2026-12-03 16:44:03 UTC</b><span>Snapshot — fixed, not live prices</span></div>
+      <div class="prov-stat"><b>499 pools</b><span>Created 2026-11-03 · 24h window · 0 failed</span></div>
+      <div class="prov-stat"><b>42,928 candles</b><span>Hourly OHLCV in USD, per pool</span></div>
+      <div class="prov-stat"><b>2 endpoints</b><span>CoinGecko Onchain API · Analyst plan</span></div>
+    </div>
+    <pre class="prov-code"><b>GET /onchain/pools/megafilter</b> <span class="dim">— cohort intake</span>
+  networks=solana · pool_created_hour_min=720 · pool_created_hour_max=744
+  sort=pool_created_at_desc · include=dex · 20 pools / page
+<b>GET /onchain/networks/solana/pools/{pool}/ohlcv/hour</b> <span class="dim">— price history, one call per pool</span>
+  aggregate=1 · limit=1000 · currency=usd</pre>
+    <p class="prov-note">Every candle on this page came from <b>CoinGecko</b> — no other price source.
+      The dashboard never calls CoinGecko from your browser; it replays the precomputed snapshot in
+      <code>web/backtest.json</code>. Every pool in the Best &amp; Worst trades links out to its
+      <b>GeckoTerminal</b> pool page.</p>
+    <p class="prov-note"><span class="warn">Snapshot, not live prices.</span> Pools are judged as they were
+      at 2026-12-03 16:44 UTC — dead pools included, never dropped.</p>
+    <p class="prov-links">Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> ·
+      Pool pages: <a href="https://www.geckoterminal.com/solana" target="_blank" rel="noopener">GeckoTerminal</a> ·
+      <a href="https://github.com/agungvg/longtail-sol-backtester" target="_blank" rel="noopener">Reproduce it — collect.py + backtest.py ↗</a></p>
+  </section>
+
   <section>
     <div class="section-head"><h2>Strategy Lab</h2><p>Change a rule — every number below recomputes instantly from real candles.</p>
       <button class="copy-btn" id="copy-results" type="button">⧉ Copy results</button></div>
