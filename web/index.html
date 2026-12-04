@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LongTail Backtester — Would Your Rule Have Survived the Memecoin Graveyard?</title>
 <meta name="description" content="Test a trading rule on real Solana pool history — dead pools included. A read-only backtester on CoinGecko hourly OHLCV. No trading, no wallet.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2072%2048%22%3E%3Crect%20width%3D%2272%22%20height%3D%2248%22%20fill%3D%22%252304070a%22%2F%3E%3Cg%20fill%3D%22%232bff88%22%3E%3Crect%20x%3D%2260%22%20y%3D%228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2264%22%20y%3D%228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2212%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2212%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2212%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2212%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2256%22%20y%3D%2212%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2260%22%20y%3D%2212%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2216%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2216%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2252%22%20y%3D%2216%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2256%22%20y%3D%2216%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2220%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2220%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2220%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2220%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2220%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2220%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2220%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2248%22%20y%3D%2220%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2252%22%20y%3D%2220%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2224%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2224%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2224%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2224%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2224%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2224%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2224%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%2224%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%2224%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2224%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2248%22%20y%3D%2224%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2232%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2236%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2248%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2232%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2232%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2236%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2236%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2240%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2240%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2228%22%20y%3D%2240%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2240%22%20y%3D%2240%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2244%22%20y%3D%2240%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%2248%22%20y%3D%2240%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23ffb000%22%3E%3Crect%20x%3D%2212%22%20y%3D%2216%22%20width%3D%224%22%20height%3D%224%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>
   /* ── Identity: "The Graveyard Terminal" ──────────────────────────────
      A trading-desk terminal, not a dashboard. Near-black green-tinted
@@ -44,12 +45,14 @@
   .brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
   .brand:hover { text-decoration: none; }
   .brand-mark { width: 36px; height: 36px; border-radius: 8px; display: flex; flex-shrink: 0;
-    align-items: flex-end; justify-content: center; gap: 2px; padding-bottom: 8px;
+    align-items: center; justify-content: center;
     background: #071009; border: 1px solid var(--line); }
-  .brand-mark i { display: block; width: 4px; background: var(--grn); border-radius: 1px; }
-  .brand-mark i:nth-child(1) { height: 12px; }
-  .brand-mark i:nth-child(2) { height: 18px; background: var(--red); }
-  .brand-mark i:nth-child(3) { height: 9px; }
+  .brand-mark svg { width: 27px; height: 18px; display: block; }
+  /* hero gecko mark — pixel gecko, phosphor green + amber eye */
+  .hero-mark-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+  .hero-mark-row .badge { margin-bottom: 0; }
+  .hero-gecko { width: 72px; height: 48px; flex-shrink: 0;
+    filter: drop-shadow(0 0 10px rgba(43,255,136,.35)); }
   .brand b { display: block; font-family: var(--mono); font-size: .92rem; letter-spacing: .14em; line-height: 1.1; }
   .brand i { display: block; font-style: normal; font-family: var(--mono); font-size: .62rem; letter-spacing: .3em; color: var(--muted); }
   .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
@@ -335,10 +338,13 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="gecko-mark" viewBox="0 0 72 48"><g fill="#2bff88"><rect x="60" y="8" width="4" height="4"/><rect x="64" y="8" width="4" height="4"/><rect x="4" y="12" width="4" height="4"/><rect x="8" y="12" width="4" height="4"/><rect x="12" y="12" width="4" height="4"/><rect x="16" y="12" width="4" height="4"/><rect x="56" y="12" width="4" height="4"/><rect x="60" y="12" width="4" height="4"/><rect x="4" y="16" width="4" height="4"/><rect x="8" y="16" width="4" height="4"/><rect x="16" y="16" width="4" height="4"/><rect x="52" y="16" width="4" height="4"/><rect x="56" y="16" width="4" height="4"/><rect x="4" y="20" width="4" height="4"/><rect x="8" y="20" width="4" height="4"/><rect x="12" y="20" width="4" height="4"/><rect x="16" y="20" width="4" height="4"/><rect x="20" y="20" width="4" height="4"/><rect x="24" y="20" width="4" height="4"/><rect x="44" y="20" width="4" height="4"/><rect x="48" y="20" width="4" height="4"/><rect x="52" y="20" width="4" height="4"/><rect x="8" y="24" width="4" height="4"/><rect x="12" y="24" width="4" height="4"/><rect x="16" y="24" width="4" height="4"/><rect x="20" y="24" width="4" height="4"/><rect x="24" y="24" width="4" height="4"/><rect x="28" y="24" width="4" height="4"/><rect x="32" y="24" width="4" height="4"/><rect x="36" y="24" width="4" height="4"/><rect x="40" y="24" width="4" height="4"/><rect x="44" y="24" width="4" height="4"/><rect x="48" y="24" width="4" height="4"/><rect x="12" y="28" width="4" height="4"/><rect x="16" y="28" width="4" height="4"/><rect x="20" y="28" width="4" height="4"/><rect x="24" y="28" width="4" height="4"/><rect x="28" y="28" width="4" height="4"/><rect x="32" y="28" width="4" height="4"/><rect x="36" y="28" width="4" height="4"/><rect x="40" y="28" width="4" height="4"/><rect x="44" y="28" width="4" height="4"/><rect x="48" y="28" width="4" height="4"/><rect x="24" y="32" width="4" height="4"/><rect x="44" y="32" width="4" height="4"/><rect x="24" y="36" width="4" height="4"/><rect x="44" y="36" width="4" height="4"/><rect x="20" y="40" width="4" height="4"/><rect x="24" y="40" width="4" height="4"/><rect x="28" y="40" width="4" height="4"/><rect x="40" y="40" width="4" height="4"/><rect x="44" y="40" width="4" height="4"/><rect x="48" y="40" width="4" height="4"/></g><g fill="#ffb000"><rect x="12" y="16" width="4" height="4"/></g></symbol>
+</svg>
 <header class="topbar">
   <div class="wrap top-in">
     <a class="brand" href="./">
-      <span class="brand-mark"><i></i><i></i><i></i></span>
+      <span class="brand-mark"><svg role="img" aria-label="LongTail pixel gecko"><use href="#gecko-mark"/></svg></span>
       <span><b>LONGTAIL</b><i>BACKTESTER</i></span>
     </a>
     <div class="top-right">
@@ -350,7 +356,10 @@
 <div class="tape" aria-hidden="true"><span class="tape-track" id="tape-track">LOADING COHORT DATA…</span></div>
 
 <div class="wrap hero">
-  <span class="badge">TRADING &amp; FINANCIAL MARKETS · LONG TAIL HACKATHON</span>
+  <div class="hero-mark-row">
+    <svg class="hero-gecko" role="img" aria-label="Pixel gecko — the LongTail mark, after CoinGecko's gecko"><use href="#gecko-mark"/></svg>
+    <span class="badge">TRADING &amp; FINANCIAL MARKETS · LONG TAIL HACKATHON</span>
+  </div>
   <h1>Would your rule have survived the <span class="accent">memecoin graveyard</span>?</h1>
   <p class="prompt"><b>$</b> longtail backtest --cohort 2026-11-03 --include-dead --fee 0.25% --slippage 1%<span class="cursor"></span></p>
   <p class="sub">A backtester for new Solana pools that refuses to lie to you. It replays your rule on
@@ -374,79 +383,22 @@
 </div>
 
 <main class="wrap">
-  <section class="prov" aria-label="CoinGecko data provenance">
-    <div class="prov-head"><h2>DATA // COINGECKO</h2><span>WHERE EVERY NUMBER ON THIS PAGE COMES FROM</span></div>
-    <div class="prov-grid">
-      <div class="prov-stat"><b>2026-12-03 16:44:03 UTC</b><span>Snapshot — fixed, not live prices</span></div>
-      <div class="prov-stat"><b>499 pools</b><span>Created 2026-11-03 · 24h window · 0 failed</span></div>
-      <div class="prov-stat"><b>42,928 candles</b><span>Hourly OHLCV in USD, per pool</span></div>
-      <div class="prov-stat"><b>2 endpoints</b><span>CoinGecko Onchain API · Analyst plan</span></div>
+  <section>
+    <div class="section-head"><h2>How to read this</h2><p>Three things before you trust any number on this page.</p></div>
+    <div class="howto">
+      <div class="howto-step"><div class="num">01</div><h3>Pick a rule, or build one</h3>
+        <p>Start from a preset card, then drag any slider. Every stat, the curve and the trade list
+          recompute instantly from the same 42,928 real hourly candles.</p></div>
+      <div class="howto-step"><div class="num">02</div><h3>Read the loss first</h3>
+        <p>Three of the four canonical rules lose money after costs. The only near-breakeven rule is
+          the quick flip — and its median trade still loses 23.6%.</p></div>
+      <div class="howto-step"><div class="num">03</div><h3>Check the bias gap</h3>
+        <p>Flip the dead-pool toggle. If excluding the dead made a rule look much better, the rule was
+          flattered by survivorship bias. On this cohort, it barely moves — and the wrong way.</p></div>
     </div>
-    <pre class="prov-code"><b>GET /onchain/pools/megafilter</b> <span class="dim">— cohort intake</span>
-  networks=solana · pool_created_hour_min=720 · pool_created_hour_max=744
-  sort=pool_created_at_desc · include=dex · 20 pools / page
-<b>GET /onchain/networks/solana/pools/{pool}/ohlcv/hour</b> <span class="dim">— price history, one call per pool</span>
-  aggregate=1 · limit=1000 · currency=usd</pre>
-    <p class="prov-note">Every candle on this page came from <b>CoinGecko</b> — no other price source.
-      The dashboard never calls CoinGecko from your browser; it replays the precomputed snapshot in
-      <code>web/backtest.json</code>. Every pool in the Best &amp; Worst trades links out to its
-      <b>GeckoTerminal</b> pool page.</p>
-    <p class="prov-note"><span class="warn">Snapshot, not live prices.</span> Pools are judged as they were
-      at 2026-12-03 16:44 UTC — dead pools included, never dropped.</p>
-    <p class="prov-note">Cohort mix, candle coverage and why most pools never traded:
-      <b>COHORT // WHAT WAS TESTED</b> below — every figure computed from <code>web/backtest.json</code>.</p>
-    <p class="prov-links">Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> ·
-      Pool pages: <a href="https://www.geckoterminal.com/solana" target="_blank" rel="noopener">GeckoTerminal</a> ·
-      <a href="https://github.com/agungvg/longtail-sol-backtester" target="_blank" rel="noopener">Reproduce it — collect.py + backtest.py ↗</a></p>
   </section>
 
-  <section class="prov" aria-label="Cohort composition" id="cohort">
-    <div class="prov-head"><h2>COHORT // WHAT WAS TESTED</h2><span>499 POOLS · COMPUTED FROM web/backtest.json · SNAPSHOT 2026-12-03 16:44:03 UTC</span></div>
-    <div class="cohort-grid">
-      <div class="cohort-cell"><h3>STATUS AT SNAPSHOT</h3>
-        <div class="kv"><span>Alive — reserve ≥ $1,000 and ≥ 1 trade / 24h</span><b>110 · 22.0%</b></div>
-        <div class="kv"><span>Weak — reserve $100–$1,000, or ≥ $1,000 with 0 trades / 24h</span><b>222 · 44.5%</b></div>
-        <div class="kv"><span>Dead — reserve &lt; $100</span><b>167 · 33.5%</b></div>
-        <div class="kv"><span>Weak split: $100–$1,000 band / ≥ $1,000, no trades</span><b>21 / 201</b></div>
-        <div class="kv"><span>Pools at $0 reserve</span><b>14</b></div>
-      </div>
-      <div class="cohort-cell"><h3>WHERE THEY TRADE</h3>
-        <div class="kv"><span>Pump.fun</span><b>162 · 32.5%</b></div>
-        <div class="kv"><span>Meteora DAMM V2</span><b>145 · 29.1%</b></div>
-        <div class="kv"><span>PumpSwap</span><b>113 · 22.6%</b></div>
-        <div class="kv"><span>Raydium / Orca / Raydium CLMM</span><b>15 / 15 / 13</b></div>
-        <div class="kv"><span>Manifest / Raydium Launchlab</span><b>12 / 12</b></div>
-        <div class="kv"><span>Other (Meteora 4, StonkFun 3, Meteora DBC 3, ZeroFi 1, Moonshot 1)</span><b>12</b></div>
-      </div>
-      <div class="cohort-cell"><h3>CANDLE COVERAGE</h3>
-        <div class="kv"><span>Total hourly candles</span><b>42,928</b></div>
-        <div class="kv"><span>Candles per pool — median / mean</span><b>17 / 86.0</b></div>
-        <div class="kv"><span>Range per pool</span><b>1 – 742</b></div>
-        <div class="kv"><span>Pools with &lt; 24 candles (under a day of trading)</span><b>285 · 57.1%</b></div>
-        <div class="kv"><span>Pools with exactly 1 candle</span><b>2</b></div>
-        <div class="kv"><span>Last candle in the snapshot</span><b>2026-12-03 16:00 UTC</b></div>
-      </div>
-      <div class="cohort-cell"><h3>CREATED WINDOW</h3>
-        <p>Intake window <b>720–744h</b> before 2026-12-03 15:00 UTC (CoinGecko megafilter).
-          First pool created <b>2026-11-02 17:00:48 UTC</b>, last <b>2026-11-03 15:06:26 UTC</b> —
-          the "Nov 3" cohort in UTC terms.</p>
-      </div>
-      <div class="cohort-cell"><h3>RESERVE AT SNAPSHOT</h3>
-        <p>Median <b>$1,513.20</b>, range <b>$0 – $433,017,142</b>. The mean ($3,615,848) is
-          meaningless here — a few stablecoin pools hold hundreds of millions. Reserve is the
-          snapshot value at 2026-12-03 16:44 UTC, <b>not</b> the reserve at entry.</p>
-      </div>
-      <div class="cohort-cell"><h3>WHY ONLY 166 OF 499 TRADED</h3>
-        <p>Rules A / C / D: <b>166 tradable (33.3%)</b> — 63 pools never traded within 24h after
-          the entry target, 270 had entry-hour volume under $100. Rule B (+24h entry):
-          <b>99 tradable (19.8%)</b> — 223 never traded, 177 under $100. Skipped pools are
-          not losers or winners; they simply never met the entry filter.</p>
-      </div>
-    </div>
-    <p class="prov-note">Status, DEX, reserve and candle counts are read straight from
-      <code>web/backtest.json</code> (499 pools, 0 failed intake). Recompute them with
-      <code>python3 backtest.py</code> / <code>collect.py</code> — nothing on this page is hand-typed from memory.</p>
-  </section>
+
 
   <section>
     <div class="section-head"><h2>Strategy Lab</h2><p>Change a rule — every number below recomputes instantly from real candles.</p>
@@ -529,20 +481,6 @@
     </div>
   </section>
 
-  <section>
-    <div class="section-head"><h2>How to read this</h2><p>Three things before you trust any number on this page.</p></div>
-    <div class="howto">
-      <div class="howto-step"><div class="num">01</div><h3>Pick a rule, or build one</h3>
-        <p>Start from a preset card, then drag any slider. Every stat, the curve and the trade list
-          recompute instantly from the same 42,928 real hourly candles.</p></div>
-      <div class="howto-step"><div class="num">02</div><h3>Read the loss first</h3>
-        <p>Three of the four canonical rules lose money after costs. The only near-breakeven rule is
-          the quick flip — and its median trade still loses 23.6%.</p></div>
-      <div class="howto-step"><div class="num">03</div><h3>Check the bias gap</h3>
-        <p>Flip the dead-pool toggle. If excluding the dead made a rule look much better, the rule was
-          flattered by survivorship bias. On this cohort, it barely moves — and the wrong way.</p></div>
-    </div>
-  </section>
 
   <section>
     <div class="section-head"><h2>Canonical strategies</h2><p>Four rules, same cohort, same costs — precomputed, reproducible with <code>python3 backtest.py</code>.</p></div>
@@ -553,6 +491,94 @@
         <th class="num">Median</th><th class="num">Mean</th><th class="num">Total P&amp;L</th><th class="num">Max drawdown</th></tr></thead>
       <tbody></tbody>
     </table></div>
+  </section>
+
+
+  <section>
+    <div class="section-head"><h2>Best &amp; worst trades</h2><p>Current strategy, after costs.</p></div>
+    <div class="trade-groups" id="trade-cards"></div>
+    <p class="src-line">Entry / exit prices are <b>fills after the current fee + slippage</b> (Lab settings above).
+      Pool age at entry is the <b>true age</b> (entry time − creation time) — it can exceed the Lab's entry-delay
+      target when the first candle after the target comes later. <b>Reserve is the snapshot value</b> at 2026-12-03 16:44 UTC, not the reserve at entry.
+      Every card links to its <b>GeckoTerminal</b> pool page — verify any trade there.
+      Hold can run past max hold when a pool stops trading: the exit fires on the next candle with trades
+      (e.g. FOMO under rule A held 22d 22h despite a 7-day max hold — it has only 21 candles).</p>
+  </section>
+
+  <div class="section-head"><h2>Evidence &amp; method</h2><p>Everything behind the numbers above — provenance, cohort, definitions, method, limits.</p></div>
+
+  <section class="prov" aria-label="CoinGecko data provenance">
+    <div class="prov-head"><h2>DATA // COINGECKO</h2><span>WHERE EVERY NUMBER ON THIS PAGE COMES FROM</span></div>
+    <div class="prov-grid">
+      <div class="prov-stat"><b>2026-12-03 16:44:03 UTC</b><span>Snapshot — fixed, not live prices</span></div>
+      <div class="prov-stat"><b>499 pools</b><span>Created 2026-11-03 · 24h window · 0 failed</span></div>
+      <div class="prov-stat"><b>42,928 candles</b><span>Hourly OHLCV in USD, per pool</span></div>
+      <div class="prov-stat"><b>2 endpoints</b><span>CoinGecko Onchain API · Analyst plan</span></div>
+    </div>
+    <pre class="prov-code"><b>GET /onchain/pools/megafilter</b> <span class="dim">— cohort intake</span>
+  networks=solana · pool_created_hour_min=720 · pool_created_hour_max=744
+  sort=pool_created_at_desc · include=dex · 20 pools / page
+<b>GET /onchain/networks/solana/pools/{pool}/ohlcv/hour</b> <span class="dim">— price history, one call per pool</span>
+  aggregate=1 · limit=1000 · currency=usd</pre>
+    <p class="prov-note">Every candle on this page came from <b>CoinGecko</b> — no other price source.
+      The dashboard never calls CoinGecko from your browser; it replays the precomputed snapshot in
+      <code>web/backtest.json</code>. Every pool in the Best &amp; Worst trades links out to its
+      <b>GeckoTerminal</b> pool page.</p>
+    <p class="prov-note"><span class="warn">Snapshot, not live prices.</span> Pools are judged as they were
+      at 2026-12-03 16:44 UTC — dead pools included, never dropped.</p>
+    <p class="prov-note">Cohort mix, candle coverage and why most pools never traded:
+      <b>COHORT // WHAT WAS TESTED</b> below — every figure computed from <code>web/backtest.json</code>.</p>
+    <p class="prov-links">Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> ·
+      Pool pages: <a href="https://www.geckoterminal.com/solana" target="_blank" rel="noopener">GeckoTerminal</a> ·
+      <a href="https://github.com/agungvg/longtail-sol-backtester" target="_blank" rel="noopener">Reproduce it — collect.py + backtest.py ↗</a></p>
+  </section>
+
+  <section class="prov" aria-label="Cohort composition" id="cohort">
+    <div class="prov-head"><h2>COHORT // WHAT WAS TESTED</h2><span>499 POOLS · COMPUTED FROM web/backtest.json · SNAPSHOT 2026-12-03 16:44:03 UTC</span></div>
+    <div class="cohort-grid">
+      <div class="cohort-cell"><h3>STATUS AT SNAPSHOT</h3>
+        <div class="kv"><span>Alive — reserve ≥ $1,000 and ≥ 1 trade / 24h</span><b>110 · 22.0%</b></div>
+        <div class="kv"><span>Weak — reserve $100–$1,000, or ≥ $1,000 with 0 trades / 24h</span><b>222 · 44.5%</b></div>
+        <div class="kv"><span>Dead — reserve &lt; $100</span><b>167 · 33.5%</b></div>
+        <div class="kv"><span>Weak split: $100–$1,000 band / ≥ $1,000, no trades</span><b>21 / 201</b></div>
+        <div class="kv"><span>Pools at $0 reserve</span><b>14</b></div>
+      </div>
+      <div class="cohort-cell"><h3>WHERE THEY TRADE</h3>
+        <div class="kv"><span>Pump.fun</span><b>162 · 32.5%</b></div>
+        <div class="kv"><span>Meteora DAMM V2</span><b>145 · 29.1%</b></div>
+        <div class="kv"><span>PumpSwap</span><b>113 · 22.6%</b></div>
+        <div class="kv"><span>Raydium / Orca / Raydium CLMM</span><b>15 / 15 / 13</b></div>
+        <div class="kv"><span>Manifest / Raydium Launchlab</span><b>12 / 12</b></div>
+        <div class="kv"><span>Other (Meteora 4, StonkFun 3, Meteora DBC 3, ZeroFi 1, Moonshot 1)</span><b>12</b></div>
+      </div>
+      <div class="cohort-cell"><h3>CANDLE COVERAGE</h3>
+        <div class="kv"><span>Total hourly candles</span><b>42,928</b></div>
+        <div class="kv"><span>Candles per pool — median / mean</span><b>17 / 86.0</b></div>
+        <div class="kv"><span>Range per pool</span><b>1 – 742</b></div>
+        <div class="kv"><span>Pools with &lt; 24 candles (under a day of trading)</span><b>285 · 57.1%</b></div>
+        <div class="kv"><span>Pools with exactly 1 candle</span><b>2</b></div>
+        <div class="kv"><span>Last candle in the snapshot</span><b>2026-12-03 16:00 UTC</b></div>
+      </div>
+      <div class="cohort-cell"><h3>CREATED WINDOW</h3>
+        <p>Intake window <b>720–744h</b> before 2026-12-03 15:00 UTC (CoinGecko megafilter).
+          First pool created <b>2026-11-02 17:00:48 UTC</b>, last <b>2026-11-03 15:06:26 UTC</b> —
+          the "Nov 3" cohort in UTC terms.</p>
+      </div>
+      <div class="cohort-cell"><h3>RESERVE AT SNAPSHOT</h3>
+        <p>Median <b>$1,513.20</b>, range <b>$0 – $433,017,142</b>. The mean ($3,615,848) is
+          meaningless here — a few stablecoin pools hold hundreds of millions. Reserve is the
+          snapshot value at 2026-12-03 16:44 UTC, <b>not</b> the reserve at entry.</p>
+      </div>
+      <div class="cohort-cell"><h3>WHY ONLY 166 OF 499 TRADED</h3>
+        <p>Rules A / C / D: <b>166 tradable (33.3%)</b> — 63 pools never traded within 24h after
+          the entry target, 270 had entry-hour volume under $100. Rule B (+24h entry):
+          <b>99 tradable (19.8%)</b> — 223 never traded, 177 under $100. Skipped pools are
+          not losers or winners; they simply never met the entry filter.</p>
+      </div>
+    </div>
+    <p class="prov-note">Status, DEX, reserve and candle counts are read straight from
+      <code>web/backtest.json</code> (499 pools, 0 failed intake). Recompute them with
+      <code>python3 backtest.py</code> / <code>collect.py</code> — nothing on this page is hand-typed from memory.</p>
   </section>
 
   <section class="method panel">
@@ -569,17 +595,6 @@
       <div class="kv"><b>Alive / Weak / Dead</b><span>Alive: reserve ≥ $1,000 and ≥ 1 trade in 24h. Dead: reserve &lt; $100. Weak: everything in between.</span></div>
       <div class="kv"><b>Costs</b><span>Swap fee + slippage charged on entry AND on exit (defaults 0.25% + 1% each way). No gas, no MEV, no failed transactions.</span></div>
     </div>
-  </section>
-
-  <section>
-    <div class="section-head"><h2>Best &amp; worst trades</h2><p>Current strategy, after costs.</p></div>
-    <div class="trade-groups" id="trade-cards"></div>
-    <p class="src-line">Entry / exit prices are <b>fills after the current fee + slippage</b> (Lab settings above).
-      Pool age at entry is the <b>true age</b> (entry time − creation time) — it can exceed the Lab's entry-delay
-      target when the first candle after the target comes later. <b>Reserve is the snapshot value</b> at 2026-12-03 16:44 UTC, not the reserve at entry.
-      Every card links to its <b>GeckoTerminal</b> pool page — verify any trade there.
-      Hold can run past max hold when a pool stops trading: the exit fires on the next candle with trades
-      (e.g. FOMO under rule A held 22d 22h despite a 7-day max hold — it has only 21 candles).</p>
   </section>
 
   <section class="method panel">

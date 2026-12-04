@@ -135,7 +135,13 @@ from the sibling Long Tail entries (which use CoinGecko lime + Solana
 purple): near-black green-tinted background, phosphor terminal green
 (#2bff88) + amber, monospace-first type, a scrolling ticker tape of the
 four canonical results, a `$ longtail backtest …` prompt line with a
-blinking cursor, and a candlestick strip in the hero. The Strategy Lab
+blinking cursor, and a candlestick strip in the hero. The mark is a pixel
+gecko (phosphor green, amber eye) — a nod to CoinGecko, drawn as terminal
+pixels, not a copy of their logo — in the topbar, the hero, and the favicon
+(inline SVG data URI, so it ships inside `index.html`). Reading order is
+deliberate: verdict (hero + stat cards) → "How to read this" → Strategy Lab →
+results (equity, exits, bias gap, canonical strategies, best/worst trades) →
+"Evidence & method" (provenance, cohort, definitions, method, limits). The Strategy Lab
 uses preset cards (rule + P&L on each card), the equity curve draws itself
 on load, the bias gap is shown as an explicit Δ line, and best/worst
 trades are cards. A "How to read this" section and a Copy-results button
