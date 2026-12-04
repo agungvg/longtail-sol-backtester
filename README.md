@@ -128,6 +128,19 @@ Static site, root directory `web`:
 python3 vercel_deploy.py   # Vercel REST API, project longtail-sol-backtester
 ```
 
+## Design identity — "The Graveyard Terminal"
+
+The dashboard is styled as a trading-desk terminal, deliberately distinct
+from the sibling Long Tail entries (which use CoinGecko lime + Solana
+purple): near-black green-tinted background, phosphor terminal green
+(#2bff88) + amber, monospace-first type, a scrolling ticker tape of the
+four canonical results, a `$ longtail backtest …` prompt line with a
+blinking cursor, and a candlestick strip in the hero. The Strategy Lab
+uses preset cards (rule + P&L on each card), the equity curve draws itself
+on load, the bias gap is shown as an explicit Δ line, and best/worst
+trades are cards. A "How to read this" section and a Copy-results button
+are included. No data or math changed — presentation only.
+
 ## Screenshots
 
 - `docs/screenshots/desktop-hero.png` — hero + stat cards + Strategy Lab

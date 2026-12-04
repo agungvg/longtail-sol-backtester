@@ -6,100 +6,149 @@
 <title>LongTail Backtester — Would Your Rule Have Survived the Memecoin Graveyard?</title>
 <meta name="description" content="Test a trading rule on real Solana pool history — dead pools included. A read-only backtester on CoinGecko hourly OHLCV. No trading, no wallet.">
 <style>
+  /* ── Identity: "The Graveyard Terminal" ──────────────────────────────
+     A trading-desk terminal, not a dashboard. Near-black green-tinted
+     background, phosphor terminal green + amber, monospace-first type,
+     candlestick motif, ticker tape. Deliberately NOT the lime+purple of
+     the sibling Long Tail entries. */
   :root {
-    --bg: #07090c; --bg-soft: #0b0f13; --panel: #0e1319; --panel-2: #111820;
-    --line: #1d2833; --line-soft: #16202a;
-    --text: #e8f0ea; --muted: #8a9aa5; --faint: #5c6b77;
-    --lime: #8dc63f; --lime-bright: #a8e04f; --lime-dim: rgba(141,198,63,.14);
-    --purple: #9945ff; --purple-dim: rgba(153,69,255,.16);
-    --amber: #f0a832; --amber-dim: rgba(240,168,50,.13);
-    --red: #ff5c7a; --red-dim: rgba(255,92,122,.12);
-    --radius: 16px;
+    --bg: #04070a; --bg-soft: #060b09; --panel: #071009; --panel-2: #0a140d;
+    --line: #1b2c22; --line-soft: #122019;
+    --text: #d9f2e2; --muted: #8aa895; --faint: #57705f;
+    --grn: #2bff88; --grn-bright: #7dffb3; --grn-dim: rgba(43,255,136,.12);
+    --amber: #ffb000; --amber-dim: rgba(255,176,0,.12);
+    --red: #ff5470; --red-dim: rgba(255,84,112,.12);
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --radius: 10px;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
   body {
     margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background:
-      radial-gradient(900px 480px at 85% -10%, rgba(153,69,255,.13), transparent 60%),
-      radial-gradient(800px 420px at 8% 0%, rgba(141,198,63,.10), transparent 55%), var(--bg);
-    color: var(--text); line-height: 1.55; min-height: 100vh;
+      repeating-linear-gradient(0deg, transparent 0 47px, rgba(43,255,136,.022) 47px 48px),
+      radial-gradient(900px 480px at 85% -10%, rgba(43,255,136,.07), transparent 60%),
+      radial-gradient(700px 400px at 8% 0%, rgba(255,176,0,.05), transparent 55%), var(--bg);
+    color: var(--text); line-height: 1.55; min-height: 100vh; overflow-x: hidden;
   }
-  a { color: var(--lime-bright); text-decoration: none; }
+  a { color: var(--grn-bright); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-  .mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; min-width: 0; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  code { overflow-wrap: anywhere; word-break: break-word; }
 
-  .topbar { position: sticky; top: 0; z-index: 20; background: rgba(7,9,12,.86);
+  /* topbar */
+  .topbar { position: sticky; top: 0; z-index: 20; background: rgba(4,7,10,.92);
     backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-soft); }
-  .top-in { display: flex; align-items: center; gap: 16px; min-height: 58px; }
+  .top-in { display: flex; align-items: center; gap: 12px; min-height: 56px; flex-wrap: wrap; padding: 6px 0; }
   .brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
   .brand:hover { text-decoration: none; }
-  .brand-mark { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center;
-    justify-content: center; font-weight: 800; font-size: 1.05rem; color: #0b0f13;
-    background: linear-gradient(135deg, var(--lime), var(--lime-bright) 55%, var(--purple)); }
-  .brand b { display: block; font-size: .98rem; letter-spacing: .14em; line-height: 1.1; }
-  .brand i { display: block; font-style: normal; font-size: .66rem; letter-spacing: .28em; color: var(--muted); }
+  .brand-mark { width: 36px; height: 36px; border-radius: 8px; display: flex; flex-shrink: 0;
+    align-items: flex-end; justify-content: center; gap: 2px; padding-bottom: 8px;
+    background: #071009; border: 1px solid var(--line); }
+  .brand-mark i { display: block; width: 4px; background: var(--grn); border-radius: 1px; }
+  .brand-mark i:nth-child(1) { height: 12px; }
+  .brand-mark i:nth-child(2) { height: 18px; background: var(--red); }
+  .brand-mark i:nth-child(3) { height: 9px; }
+  .brand b { display: block; font-family: var(--mono); font-size: .92rem; letter-spacing: .14em; line-height: 1.1; }
+  .brand i { display: block; font-style: normal; font-family: var(--mono); font-size: .62rem; letter-spacing: .3em; color: var(--muted); }
   .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-  .pill { display: inline-flex; align-items: center; gap: 7px; font-size: .72rem; font-weight: 700;
-    letter-spacing: .18em; color: var(--lime-bright); border: 1px solid rgba(141,198,63,.4);
-    background: var(--lime-dim); padding: 5px 11px; border-radius: 999px; }
-  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime);
+  .pill { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono);
+    font-size: .68rem; font-weight: 700; letter-spacing: .14em; color: var(--grn-bright);
+    border: 1px solid rgba(43,255,136,.4); background: var(--grn-dim);
+    padding: 5px 11px; border-radius: 4px; white-space: nowrap; }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--grn);
     animation: pulse 1.6s ease-in-out infinite; }
-  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(141,198,63,.55);} 55% { box-shadow: 0 0 0 6px rgba(141,198,63,0);} }
-  .top-link { font-size: .85rem; font-weight: 600; color: var(--muted); border: 1px solid var(--line);
-    background: transparent; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
-  .top-link:hover { color: var(--text); border-color: var(--lime); text-decoration: none; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(43,255,136,.55);} 55% { box-shadow: 0 0 0 6px rgba(43,255,136,0);} }
+  .top-link { font-family: var(--mono); font-size: .8rem; font-weight: 600; color: var(--muted);
+    border: 1px solid var(--line); background: transparent; padding: 6px 12px; border-radius: 4px; white-space: nowrap; }
+  .top-link:hover { color: var(--text); border-color: var(--grn); text-decoration: none; }
 
-  .hero { padding: 44px 0 6px; }
-  .badge { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .16em;
-    color: var(--lime-bright); border: 1px solid rgba(141,198,63,.4); background: var(--lime-dim);
-    border-radius: 999px; padding: 5px 12px; margin-bottom: 14px; }
+  /* ticker tape */
+  .tape { border-bottom: 1px solid var(--line-soft); background: #030605; overflow: hidden; white-space: nowrap; }
+  .tape-track { display: inline-block; font-family: var(--mono); font-size: .74rem; letter-spacing: .06em;
+    color: var(--muted); padding: 7px 0; animation: tape 46s linear infinite; }
+  .tape-track b { color: var(--grn-bright); font-weight: 700; }
+  .tape-track .neg { color: var(--red); }
+  .tape-track .sep { color: var(--faint); padding: 0 14px; }
+  @keyframes tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .tape-track { animation: none; } }
+
+  /* hero */
+  .hero { padding: 40px 0 6px; }
+  .badge { display: inline-block; font-family: var(--mono); font-size: .7rem; font-weight: 700;
+    letter-spacing: .14em; color: var(--grn-bright); border: 1px solid rgba(43,255,136,.4);
+    background: var(--grn-dim); border-radius: 4px; padding: 5px 12px; margin-bottom: 14px; }
   h1 { font-size: 2.5rem; line-height: 1.12; margin: 0 0 12px; letter-spacing: -.02em; max-width: 22ch; }
-  h1 .accent { color: var(--lime-bright); } h1 .accent2 { color: #c9a2ff; }
+  h1 .accent { color: var(--grn-bright); }
+  .prompt { font-family: var(--mono); font-size: .85rem; color: var(--muted);
+    background: var(--bg-soft); border: 1px solid var(--line-soft); border-radius: 6px;
+    padding: 9px 12px; margin: 0 0 14px; overflow-x: auto; white-space: nowrap; }
+  .prompt b { color: var(--grn-bright); font-weight: 700; }
+  .cursor { display: inline-block; width: 8px; height: 1em; background: var(--grn);
+    vertical-align: text-bottom; margin-left: 4px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
   .sub { color: var(--muted); margin: 0 0 8px; font-size: 1.05rem; max-width: 64ch; }
-  .takeaway { margin: 18px 0 22px; max-width: 70ch; font-size: 1.12rem; line-height: 1.5;
-    border-left: 3px solid var(--lime); padding: 2px 0 2px 14px; }
-  .takeaway b { color: var(--lime-bright); } .takeaway .warn { color: var(--amber); }
+  .candles { display: flex; align-items: flex-end; gap: 5px; height: 44px; margin: 16px 0 4px;
+    padding: 0 2px; border-bottom: 1px solid var(--line-soft); }
+  .candles i { display: block; width: 7px; border-radius: 1px; position: relative; }
+  .candles i::before { content: ""; position: absolute; left: 3px; top: -7px; width: 1px; height: calc(100% + 14px); background: inherit; opacity: .7; }
+  .candles i.up { background: var(--grn); box-shadow: 0 0 8px rgba(43,255,136,.35); }
+  .candles i.dn { background: var(--red); box-shadow: 0 0 8px rgba(255,84,112,.3); }
+  .candles em { font-style: normal; font-family: var(--mono); font-size: .68rem; color: var(--faint);
+    letter-spacing: .1em; margin-left: auto; align-self: center; white-space: nowrap; }
+  .takeaway { margin: 18px 0 22px; max-width: 72ch; font-size: 1.12rem; line-height: 1.5;
+    border-left: 3px solid var(--grn); padding: 2px 0 2px 14px; }
+  .takeaway b { color: var(--grn-bright); } .takeaway .warn { color: var(--amber); }
   .takeaway .bad { color: var(--red); }
-  .meta { color: var(--faint); font-size: .86rem; margin: 0 0 4px; }
+  .meta { color: var(--faint); font-size: .84rem; margin: 0 0 4px; font-family: var(--mono); }
 
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
   .stat { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line);
-    border-radius: var(--radius); padding: 14px 16px 12px; position: relative; overflow: hidden; }
-  .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
-    background: linear-gradient(180deg, var(--lime), var(--purple)); }
-  .stat b { display: block; font-size: 1.7rem; line-height: 1.1; letter-spacing: -.02em; }
+    border-radius: var(--radius); padding: 14px 16px 12px; position: relative; overflow: hidden; min-width: 0; }
+  .stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--grn); }
+  .stat b { display: block; font-family: var(--mono); font-size: 1.65rem; line-height: 1.1; letter-spacing: -.02em; }
   .stat span { color: var(--muted); font-size: .82rem; }
   .stat em { display: block; font-style: normal; color: var(--faint); font-size: .74rem; margin-top: 2px; }
-  .stat.good b { color: var(--lime-bright); } .stat.bad b { color: var(--red); }
+  .stat.good b { color: var(--grn-bright); } .stat.bad b { color: var(--red); }
 
   main { padding: 26px 0 8px; }
   section { margin-bottom: 30px; }
   .section-head { display: flex; align-items: baseline; gap: 12px; margin: 18px 0 14px; flex-wrap: wrap; }
-  .section-head h2 { font-size: 1.25rem; margin: 0; letter-spacing: .02em; }
+  .section-head h2 { font-family: var(--mono); font-size: 1.2rem; margin: 0; letter-spacing: .01em; }
+  .section-head h2::before { content: "> "; color: var(--grn); }
   .section-head p { margin: 0; color: var(--muted); font-size: .9rem; }
+  .copy-btn { margin-left: auto; font-family: var(--mono); font-size: .78rem; font-weight: 700;
+    color: var(--grn-bright); background: var(--grn-dim); border: 1px solid rgba(43,255,136,.45);
+    border-radius: 6px; padding: 8px 14px; cursor: pointer; min-height: 40px; }
+  .copy-btn:hover { border-color: var(--grn); }
+  .copy-btn.done { color: var(--bg); background: var(--grn); border-color: var(--grn); }
   .panel { background: linear-gradient(180deg, var(--panel-2), var(--panel));
-    border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; min-width: 0; }
 
-  /* lab */
-  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-  .preset { font: inherit; font-size: .85rem; font-weight: 700; color: var(--text);
-    background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
-    padding: 7px 14px; cursor: pointer; }
-  .preset:hover { border-color: var(--lime); }
-  .preset.active { background: var(--lime-dim); border-color: var(--lime); color: var(--lime-bright); }
-  .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 20px; }
-  .ctl label { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
-  .ctl label b { color: var(--text); font-weight: 700; }
-  .ctl input[type=range] { width: 100%; accent-color: var(--lime); }
+  /* lab — preset cards */
+  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+  .preset { font: inherit; text-align: left; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; cursor: pointer;
+    min-height: 44px; display: flex; flex-direction: column; gap: 4px; }
+  .preset:hover { border-color: var(--grn); }
+  .preset.active { background: var(--grn-dim); border-color: var(--grn); }
+  .preset .p-name { font-family: var(--mono); font-weight: 700; font-size: .88rem; }
+  .preset.active .p-name { color: var(--grn-bright); }
+  .preset .p-rule { font-size: .74rem; color: var(--muted); line-height: 1.4; }
+  .preset .p-pnl { font-family: var(--mono); font-weight: 700; font-size: .95rem; margin-top: 2px; }
+  .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 20px; }
+  .ctl label { display: flex; justify-content: space-between; gap: 8px; font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
+  .ctl label b { color: var(--text); font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+  .ctl input[type=range] { width: 100%; height: 28px; accent-color: var(--grn); cursor: pointer; }
+  .ctl input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; cursor: pointer; }
   .ctl input[type=number], .ctl select { width: 100%; font: inherit; color: var(--text);
-    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; min-height: 44px; }
   .ctl .hint { font-size: .74rem; color: var(--faint); margin-top: 4px; }
-  .toggle-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px;
-    border: 1px dashed rgba(240,168,50,.5); background: var(--amber-dim);
-    border-radius: 12px; padding: 12px 14px; }
-  .toggle-row input { width: 20px; height: 20px; accent-color: var(--amber); cursor: pointer; }
+  .toggle-row { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 12px;
+    border: 1px dashed rgba(255,176,0,.5); background: var(--amber-dim);
+    border-radius: 12px; padding: 12px 14px; cursor: pointer; }
+  .toggle-row input { width: 22px; height: 22px; flex-shrink: 0; margin-top: 2px; accent-color: var(--amber); cursor: pointer; }
   .toggle-row b { color: var(--amber); }
   .toggle-row span { font-size: .88rem; color: var(--muted); }
 
@@ -107,75 +156,113 @@
   .chart-box { width: 100%; }
   .chart-box svg { width: 100%; height: auto; display: block; }
   .chart-note { color: var(--faint); font-size: .8rem; margin-top: 8px; }
+  .eq-line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw 1.1s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .eq-line { animation: none; stroke-dashoffset: 0; } }
 
   /* tables */
   table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  th { text-align: left; color: var(--faint); font-size: .74rem; letter-spacing: .12em;
+  th { text-align: left; color: var(--faint); font-family: var(--mono); font-size: .7rem; letter-spacing: .1em;
     text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   td { padding: 9px 10px; border-bottom: 1px solid var(--line-soft); }
   tr:last-child td { border-bottom: 0; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .pos { color: var(--lime-bright); font-weight: 700; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+  .pos { color: var(--grn-bright); font-weight: 700; }
   .neg { color: var(--red); font-weight: 700; }
-  .tag { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .08em;
-    padding: 2px 8px; border-radius: 999px; }
-  .tag.tp { background: var(--lime-dim); color: var(--lime-bright); }
+  .tag { display: inline-block; font-family: var(--mono); font-size: .68rem; font-weight: 700; letter-spacing: .06em;
+    padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+  .tag.tp { background: var(--grn-dim); color: var(--grn-bright); }
   .tag.sl { background: var(--red-dim); color: var(--red); }
-  .tag.hold { background: var(--purple-dim); color: #c9a2ff; }
+  .tag.hold { background: var(--amber-dim); color: var(--amber); }
   .tag.out { background: var(--amber-dim); color: var(--amber); }
   .tag.dead { background: var(--red-dim); color: var(--red); }
-  .tag.alive { background: var(--lime-dim); color: var(--lime-bright); }
+  .tag.alive { background: var(--grn-dim); color: var(--grn-bright); }
   .tag.weak { background: var(--amber-dim); color: var(--amber); }
   .table-wrap { overflow-x: auto; }
 
   /* bias panel */
   .bias { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .bias-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px;
-    background: var(--panel); }
-  .bias-card h3 { margin: 0 0 4px; font-size: 1rem; }
+    background: var(--panel); min-width: 0; }
+  .bias-card h3 { margin: 0 0 4px; font-size: 1rem; font-family: var(--mono); }
   .bias-card p { margin: 0 0 10px; color: var(--muted); font-size: .85rem; }
-  .bias-card .big { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; }
+  .bias-card .big { font-family: var(--mono); font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; }
   .bias-card .big small { font-size: 1rem; color: var(--muted); font-weight: 600; }
-  .bias-card.flattered { border-color: rgba(240,168,50,.55); }
+  .bias-card.flattered { border-color: rgba(255,176,0,.55); }
   .bias-card.flattered .big { color: var(--amber); }
-  .bias-card.honest .big { color: var(--lime-bright); }
+  .bias-card.honest .big { color: var(--grn-bright); }
   .bias-rows { font-size: .86rem; color: var(--muted); }
-  .bias-rows div { display: flex; justify-content: space-between; padding: 3px 0;
+  .bias-rows div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0;
     border-bottom: 1px dashed var(--line-soft); }
   .bias-rows div:last-child { border-bottom: 0; }
-  .bias-rows b { color: var(--text); }
+  .bias-rows b { color: var(--text); font-family: var(--mono); }
+  .bias-delta { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--bg-soft); padding: 12px 16px; font-family: var(--mono); font-size: .88rem;
+    color: var(--muted); }
+  .bias-delta b { color: var(--grn-bright); }
+  .bias-delta .warn { color: var(--amber); }
 
   .exits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .exit { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--panel); }
-  .exit b { display: block; font-size: 1.35rem; }
+  .exit { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--panel); min-width: 0; }
+  .exit b { display: block; font-family: var(--mono); font-size: 1.6rem; }
   .exit span { color: var(--muted); font-size: .8rem; }
-  .exit .bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 8px; overflow: hidden; }
+  .exit .bar { height: 8px; border-radius: 4px; background: var(--line); margin-top: 10px; overflow: hidden; }
   .exit .bar i { display: block; height: 100%; }
 
-  .caveats { border: 1px solid rgba(240,168,50,.5); background: var(--amber-dim);
+  /* trade cards */
+  .trade-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .trade-group h3 { margin: 0 0 10px; font-family: var(--mono); font-size: .85rem; letter-spacing: .1em; }
+  .trade-group.best h3 { color: var(--grn-bright); }
+  .trade-group.worst h3 { color: var(--red); }
+  .trade-card { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--panel); padding: 10px 12px; margin-bottom: 8px; min-width: 0; }
+  .trade-card .t-rank { font-family: var(--mono); font-weight: 700; color: var(--faint); font-size: .8rem; width: 20px; flex-shrink: 0; }
+  .trade-card .t-main { min-width: 0; flex: 1; }
+  .trade-card .t-name { font-family: var(--mono); font-weight: 700; font-size: .88rem; overflow-wrap: anywhere; }
+  .trade-card .t-sub { font-size: .76rem; color: var(--muted); margin-top: 1px; }
+  .trade-card .t-nums { text-align: right; flex-shrink: 0; }
+  .trade-card .t-nums b { display: block; font-family: var(--mono); font-size: .95rem; }
+  .trade-card .t-nums span { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+
+  /* how to read */
+  .howto { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .howto-step { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; background: var(--panel); }
+  .howto-step .num { font-family: var(--mono); font-size: 1.5rem; font-weight: 800; color: var(--grn); }
+  .howto-step h3 { margin: 6px 0 4px; font-size: .98rem; }
+  .howto-step p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+  .caveats { border: 1px solid rgba(255,176,0,.5); background: var(--amber-dim);
     border-radius: var(--radius); padding: 18px 20px; }
-  .caveats h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--amber); }
+  .caveats h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--amber); font-family: var(--mono); }
   .caveats ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: .92rem; }
   .caveats li { margin-bottom: 7px; }
   .caveats li b { color: var(--text); }
-  .method h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .method h2 { font-size: 1.1rem; margin: 0 0 10px; font-family: var(--mono); }
   .method ol, .method ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: .92rem; }
-  .method li { margin-bottom: 7px; }
+  .method li { margin-bottom: 7px; overflow-wrap: anywhere; }
   .method li b, .method code { color: var(--text); }
   .method code { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 5px;
-    padding: 1px 6px; font-size: .85em; }
+    padding: 1px 6px; font-size: .85em; overflow-wrap: anywhere; word-break: break-word; }
 
   footer { border-top: 1px solid var(--line-soft); padding: 22px 0 34px; color: var(--faint);
     font-size: .84rem; }
   footer p { margin: 4px 0; }
 
+  @media (max-width: 860px) {
+    .presets { grid-template-columns: repeat(2, 1fr); }
+    .howto { grid-template-columns: 1fr; }
+    .trade-groups { grid-template-columns: 1fr; }
+  }
   @media (max-width: 760px) {
     h1 { font-size: 1.9rem; }
     .stats { grid-template-columns: repeat(2, 1fr); }
     .controls { grid-template-columns: 1fr; }
     .bias { grid-template-columns: 1fr; }
     .exits { grid-template-columns: repeat(2, 1fr); }
-    .top-link span.hide-m { display: none; }
+    .top-link span.hide-m, .pill .hide-m { display: none; }
+    .copy-btn { margin-left: 0; }
+    .prompt { font-size: .76rem; white-space: normal; overflow-x: visible; overflow-wrap: anywhere; }
+    .candles em { display: none; }
   }
 </style>
 </head>
@@ -183,22 +270,31 @@
 <header class="topbar">
   <div class="wrap top-in">
     <a class="brand" href="./">
-      <span class="brand-mark">⌁</span>
+      <span class="brand-mark"><i></i><i></i><i></i></span>
       <span><b>LONGTAIL</b><i>BACKTESTER</i></span>
     </a>
     <div class="top-right">
-      <span class="pill"><span class="dot"></span>READ-ONLY · NO TRADING</span>
-      <a class="top-link" href="https://github.com/agungvg/longtail-sol-backtester" target="_blank" rel="noopener"><span class="hide-m">GitHub ↗</span><span>↗</span></a>
+      <span class="pill"><span class="dot"></span>READ-ONLY<span class="hide-m"> · NO TRADING</span></span>
+      <a class="top-link" href="https://github.com/agungvg/longtail-sol-backtester" target="_blank" rel="noopener"><span class="hide-m">GitHub&nbsp;</span>↗</a>
     </div>
   </div>
 </header>
+<div class="tape" aria-hidden="true"><span class="tape-track" id="tape-track">LOADING COHORT DATA…</span></div>
 
 <div class="wrap hero">
   <span class="badge">TRADING &amp; FINANCIAL MARKETS · LONG TAIL HACKATHON</span>
   <h1>Would your rule have survived the <span class="accent">memecoin graveyard</span>?</h1>
+  <p class="prompt"><b>$</b> longtail backtest --cohort 2026-11-03 --include-dead --fee 0.25% --slippage 1%<span class="cursor"></span></p>
   <p class="sub">A backtester for new Solana pools that refuses to lie to you. It replays your rule on
     real hourly price history — <b style="color:var(--text)">including the pools that died</b> — so the
     win rate you see is the win rate you would actually have lived through.</p>
+  <div class="candles" aria-hidden="true">
+    <i class="up" style="height:14px"></i><i class="up" style="height:22px"></i><i class="dn" style="height:10px"></i>
+    <i class="dn" style="height:26px"></i><i class="up" style="height:12px"></i><i class="dn" style="height:30px"></i>
+    <i class="dn" style="height:18px"></i><i class="up" style="height:9px"></i><i class="dn" style="height:24px"></i>
+    <i class="dn" style="height:16px"></i><i class="up" style="height:11px"></i><i class="dn" style="height:20px"></i>
+    <em>HOURLY CANDLES · NOV 3 COHORT · GREEN = UP · RED = DOWN</em>
+  </div>
   <p class="takeaway" id="takeaway">Loading real data…</p>
   <p class="meta" id="meta">Cohort: pools created 2026-11-03 · Snapshot loading…</p>
 </div>
@@ -209,7 +305,8 @@
 
 <main class="wrap">
   <section>
-    <div class="section-head"><h2>Strategy Lab</h2><p>Change a rule — every number below recomputes instantly from real candles.</p></div>
+    <div class="section-head"><h2>Strategy Lab</h2><p>Change a rule — every number below recomputes instantly from real candles.</p>
+      <button class="copy-btn" id="copy-results" type="button">⧉ Copy results</button></div>
     <div class="panel">
       <div class="presets" id="presets"></div>
       <div class="controls">
@@ -283,6 +380,22 @@
         <div class="big" id="bias-flattered">—</div>
         <div class="bias-rows" id="bias-flattered-rows"></div>
       </div>
+      <div class="bias-delta" id="bias-delta">Computing the gap…</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>How to read this</h2><p>Three things before you trust any number on this page.</p></div>
+    <div class="howto">
+      <div class="howto-step"><div class="num">01</div><h3>Pick a rule, or build one</h3>
+        <p>Start from a preset card, then drag any slider. Every stat, the curve and the trade list
+          recompute instantly from the same 42,928 real hourly candles.</p></div>
+      <div class="howto-step"><div class="num">02</div><h3>Read the loss first</h3>
+        <p>Three of the four canonical rules lose money after costs. The only near-breakeven rule is
+          the quick flip — and its median trade still loses 23.6%.</p></div>
+      <div class="howto-step"><div class="num">03</div><h3>Check the bias gap</h3>
+        <p>Flip the dead-pool toggle. If excluding the dead made a rule look much better, the rule was
+          flattered by survivorship bias. On this cohort, it barely moves — and the wrong way.</p></div>
     </div>
   </section>
 
@@ -297,10 +410,7 @@
 
   <section>
     <div class="section-head"><h2>Best &amp; worst trades</h2><p>Current strategy, after costs.</p></div>
-    <div class="panel table-wrap"><table id="trades-table">
-      <thead><tr><th>Pool</th><th>DEX</th><th>Status today</th><th>Exit</th><th class="num">Return</th><th class="num">P&amp;L</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
+    <div class="trade-groups" id="trade-cards"></div>
   </section>
 
   <section class="method panel">
@@ -357,6 +467,7 @@ const PRESETS = {
 const DEFAULTS = { fee: 0.25, slip: 1, size: 100 };
 let DATA = null, RESULTS = null;
 let state = { delay: 1, minVol: 100, tp: 100, sl: 50, hold: 168, fee: 0.25, slip: 1, size: 100, exDead: false, preset: "A — Ape at birth" };
+let LAST = null, LAST_BIAS = null, animateChart = true;
 
 const $ = id => document.getElementById(id);
 const pct = (x, d=1) => (x*100).toFixed(d) + "%";
@@ -441,21 +552,24 @@ function renderChart(eq) {
   const pts = eq.map((v,i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const zeroY = y(0);
   const end = eq[eq.length-1];
-  const col = end >= 0 ? "var(--lime)" : "var(--red)";
+  const col = end >= 0 ? "var(--grn)" : "var(--red)";
+  const area = `${P},${zeroY} ${pts} ${x(eq.length-1)},${zeroY}`;
+  const anim = animateChart ? ' class="eq-line" pathLength="100"' : "";
   $("chart").innerHTML =
     `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Equity curve">
-      <line x1="${P}" y1="${zeroY}" x2="${W-P}" y2="${zeroY}" stroke="#1d2833" stroke-width="1"/>
-      <line x1="${P}" y1="${P}" x2="${P}" y2="${H-P}" stroke="#16202a" stroke-width="1"/>
-      <text x="${P+4}" y="${P-6}" fill="#5c6b77" font-size="11">${fmtUSD(max)}</text>
-      <text x="${P+4}" y="${H-P+14}" fill="#5c6b77" font-size="11">${fmtUSD(min)}</text>
-      <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="${P}" y1="${zeroY}" x2="${W-P}" y2="${zeroY}" stroke="#1b2c22" stroke-width="1"/>
+      <line x1="${P}" y1="${P}" x2="${P}" y2="${H-P}" stroke="#122019" stroke-width="1"/>
+      <text x="${P+4}" y="${P-6}" fill="#57705f" font-size="11" font-family="monospace">${fmtUSD(max)}</text>
+      <text x="${P+4}" y="${H-P+14}" fill="#57705f" font-size="11" font-family="monospace">${fmtUSD(min)}</text>
+      <polygon points="${area}" fill="${col}" opacity="0.07"/>
+      <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"${anim}/>
       <circle cx="${x(eq.length-1)}" cy="${y(end)}" r="4.5" fill="${col}"/>
-      <text x="${x(eq.length-1)-8}" y="${y(end)-10}" fill="${col}" font-size="13" font-weight="700" text-anchor="end">${money(end)}</text>
+      <text x="${x(eq.length-1)-8}" y="${y(end)-10}" fill="${col}" font-size="13" font-weight="700" font-family="monospace" text-anchor="end">${money(end)}</text>
     </svg>`;
 }
 
 function renderExits(m) {
-  const colors = { TP: "var(--lime)", SL: "var(--red)", "max-hold": "var(--purple)", "ran out": "var(--amber)" };
+  const colors = { TP: "var(--grn)", SL: "var(--red)", "max-hold": "var(--amber)", "ran out": "var(--amber)" };
   const labels = { TP: "Took profit", SL: "Stopped out", "max-hold": "Max hold reached", "ran out": "Ran out of candles" };
   $("exits").innerHTML = Object.keys(labels).map(k => {
     const c = m.exits[k], share = m.n ? c/m.n*100 : 0;
@@ -467,6 +581,7 @@ function renderExits(m) {
 function renderBias() {
   const a = runAll(DATA.pools, { ...state, exDead: false });
   const b = runAll(DATA.pools, { ...state, exDead: true });
+  LAST_BIAS = { honest: a.m, flattered: b.m };
   const rows = m => m.n
     ? `<div><span>Trades</span><b>${m.n}</b></div><div><span>Win rate</span><b>${pct(m.win)}</b></div>
        <div><span>Median return</span><b>${sgn(m.median)}</b></div><div><span>Mean return</span><b>${sgn(m.mean)}</b></div>
@@ -476,6 +591,15 @@ function renderBias() {
   $("bias-honest-rows").innerHTML = rows(a.m);
   $("bias-flattered").innerHTML = b.m.n ? `${money(b.m.pnl)} <small>total P&amp;L</small>` : "—";
   $("bias-flattered-rows").innerHTML = rows(b.m);
+  if (a.m.n && b.m.n) {
+    const dPnl = Math.round(a.m.pnl) - Math.round(b.m.pnl); // rounded first, so Δ matches the displayed whole-dollar figures
+    const dMean = (a.m.mean - b.m.mean) * 100;
+    $("bias-delta").innerHTML =
+      `Δ GAP — all pools vs dead excluded: P&amp;L <b>${money(dPnl)}</b> · mean <b>${dMean >= 0 ? "+" : ""}${dMean.toFixed(1)} pts</b> · ` +
+      `<span class="warn">dropping the dead barely moves it — and the wrong way.</span>`;
+  } else {
+    $("bias-delta").textContent = "No trades under the current rule — the gap cannot be computed.";
+  }
   return a;
 }
 
@@ -505,21 +629,21 @@ function renderCanon() {
 }
 
 function renderTrades(trades) {
-  const tb = document.querySelector("#trades-table tbody");
   const best = [...trades].sort((a,b) => b.ret - a.ret).slice(0, 5);
   const worst = [...trades].sort((a,b) => a.ret - b.ret).slice(0, 5);
   const tag = h => ({ TP: "tp", SL: "sl", "max-hold": "hold", "ran out": "out" })[h];
-  const row = t => `<tr><td><a href="https://www.geckoterminal.com/solana/pools/${t.pool}" target="_blank" rel="noopener">${t.name}</a></td>
-    <td>${t.dex}</td><td><span class="tag ${t.status}">${t.status}</span></td>
-    <td><span class="tag ${tag(t.how)}">${t.how}</span></td>
-    <td class="num ${t.ret>=0?"pos":"neg"}">${sgn(t.ret)}</td>
-    <td class="num ${t.ret>=0?"pos":"neg"}">${money(t.ret*state.size)}</td></tr>`;
-  tb.innerHTML = [...best.map(row), ...worst.map(row)].join("") ||
-    `<tr><td colspan="6" style="color:var(--muted)">No trades for this rule.</td></tr>`;
+  const card = (t, i) => `<div class="trade-card"><span class="t-rank">#${i+1}</span>
+    <div class="t-main"><div class="t-name"><a href="https://www.geckoterminal.com/solana/pools/${t.pool}" target="_blank" rel="noopener">${t.name}</a></div>
+    <div class="t-sub">${t.dex} · <span class="tag ${t.status}">${t.status}</span> · <span class="tag ${tag(t.how)}">${t.how}</span></div></div>
+    <div class="t-nums"><b class="${t.ret>=0?"pos":"neg"}">${sgn(t.ret)}</b><span>${money(t.ret*state.size)}</span></div></div>`;
+  $("trade-cards").innerHTML =
+    `<div class="trade-group best"><h3>▲ TOP 5 WINNERS</h3>${best.map(card).join("") || "<p style='color:var(--muted)'>No trades for this rule.</p>"}</div>` +
+    `<div class="trade-group worst"><h3>▼ TOP 5 LOSERS</h3>${worst.map(card).join("") || "<p style='color:var(--muted)'>No trades for this rule.</p>"}</div>`;
 }
 
 function renderAll() {
   const { trades, m } = runAll(DATA.pools, state);
+  LAST = { trades, m };
   renderStats(m); renderChart(m.eq); renderExits(m); renderTrades(trades);
   const honest = renderBias();
   const d = honest.m.n ? honest.m : null;
@@ -536,6 +660,44 @@ function renderAll() {
     : `No pools were tradable under this rule — loosen the filters.`;
 }
 
+function copyResults() {
+  if (!LAST || !LAST.m.n) return;
+  const m = LAST.m;
+  const rule = state.preset || "custom";
+  const gap = LAST_BIAS && LAST_BIAS.honest.n && LAST_BIAS.flattered.n
+    ? `Survivorship-bias gap: all pools ${money(LAST_BIAS.honest.pnl)} vs dead excluded ${money(LAST_BIAS.flattered.pnl)} (Δ ${money(LAST_BIAS.honest.pnl - LAST_BIAS.flattered.pnl)})`
+    : "Survivorship-bias gap: n/a";
+  const text =
+    `LongTail Backtester — ${rule}\n` +
+    `Rule: entry +${state.delay}h, min vol $${state.minVol}, TP +${state.tp}%, SL -${state.sl}%, hold ${state.hold}h, $${state.size}/trade, fee ${state.fee}%, slippage ${state.slip}%${state.exDead ? ", dead pools excluded" : ""}\n` +
+    `Trades: ${m.n} · Win rate: ${pct(m.win)} · Median: ${sgn(m.median)} · Mean: ${sgn(m.mean)} · Total P&L: ${money(m.pnl)} · Max drawdown: -$${Math.abs(m.mdd).toLocaleString("en-US", { maximumFractionDigits: 0 })}\n` +
+    `${gap}\n` +
+    `Cohort: 499 pools created 2026-11-03 · 42,928 hourly candles · https://longtail-sol-backtester.vercel.app/`;
+  const btn = $("copy-results");
+  const done = () => { btn.textContent = "✓ Copied"; btn.classList.add("done"); setTimeout(() => { btn.textContent = "⧉ Copy results"; btn.classList.remove("done"); }, 2000); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  } else { fallbackCopy(text, done); }
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) { /* clipboard unavailable */ }
+  document.body.removeChild(ta);
+}
+
+function fillTape() {
+  const el = $("tape-track");
+  if (!RESULTS || !RESULTS.canonical) { el.textContent = "LONGTAIL BACKTESTER — 499 POOLS · 42,928 HOURLY CANDLES · DEAD POOLS INCLUDED"; return; }
+  const half = RESULTS.canonical.map(c => {
+    const m = c.metrics;
+    const cls = m.pnl_usd >= 0 ? "" : " class=\"neg\"";
+    return `<b>${c.name}</b> <span${cls}>${money(m.pnl_usd)}</span> · ${pct(m.win_rate)} WIN · MEDIAN ${sgn(m.median_ret)}`;
+  }).join('<span class="sep">///</span>');
+  el.innerHTML = half + '<span class="sep">///</span>' + half + '<span class="sep">///</span>';
+}
+
 function bindControls() {
   const sync = () => {
     $("v-delay").textContent = state.delay + "h";
@@ -549,7 +711,7 @@ function bindControls() {
     document.querySelectorAll(".preset").forEach(b =>
       b.classList.toggle("active", b.dataset.name === state.preset));
   };
-  const upd = () => { state.preset = null; sync(); renderAll(); };
+  const upd = () => { animateChart = false; state.preset = null; sync(); renderAll(); };
   $("in-delay").addEventListener("input", e => { state.delay = +e.target.value; upd(); });
   $("in-minvol").addEventListener("input", e => { state.minVol = +e.target.value; upd(); });
   $("in-tp").addEventListener("input", e => { state.tp = +e.target.value; upd(); });
@@ -559,16 +721,21 @@ function bindControls() {
   $("in-fee").addEventListener("input", e => { state.fee = +e.target.value; upd(); });
   $("in-slip").addEventListener("input", e => { state.slip = +e.target.value; upd(); });
   $("in-exdead").addEventListener("change", e => { state.exDead = e.target.checked; renderAll(); });
-  $("presets").innerHTML = Object.keys(PRESETS).map(n =>
-    `<button class="preset" data-name="${n}">${n}</button>`).join("");
+  $("presets").innerHTML = Object.keys(PRESETS).map(n => {
+    const c = RESULTS && RESULTS.canonical.find(x => x.name === n);
+    const rule = c ? c.rule : "";
+    const pnl = c ? `<span class="p-pnl ${c.metrics.pnl_usd >= 0 ? "pos" : "neg"}">${money(c.metrics.pnl_usd)}</span>` : "";
+    return `<button class="preset" data-name="${n}" type="button"><span class="p-name">${n}</span><span class="p-rule">${rule}</span>${pnl}</button>`;
+  }).join("");
   document.querySelectorAll(".preset").forEach(b => b.addEventListener("click", () => {
     Object.assign(state, PRESETS[b.dataset.name], { fee: DEFAULTS.fee, slip: DEFAULTS.slip, size: DEFAULTS.size });
     state.preset = b.dataset.name;
     $("in-delay").value = state.delay; $("in-minvol").value = state.minVol;
     $("in-tp").value = state.tp; $("in-sl").value = state.sl; $("in-hold").value = state.hold;
     $("in-size").value = state.size; $("in-fee").value = state.fee; $("in-slip").value = state.slip;
-    sync(); renderAll();
+    animateChart = true; sync(); renderAll();
   }));
+  $("copy-results").addEventListener("click", copyResults);
   sync();
 }
 
@@ -585,7 +752,7 @@ async function init() {
     `Costs: 0.25% fee + 1% slippage each way unless changed below.`;
   $("foot-meta").textContent = `Snapshot ${meta.generated_at_utc} · ${meta.collected_n} pools, ` +
     `${totalCandles.toLocaleString()} hourly candles · Intake: CoinGecko megafilter, 720–744h window.`;
-  bindControls(); renderAll(); renderCanon();
+  fillTape(); bindControls(); renderAll(); renderCanon();
 }
 init();
 </script>
